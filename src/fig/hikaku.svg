@@ -1,0 +1,54 @@
+<svg viewBox="0 0 720 304" role="img" aria-label="種による揺れ・受賞作の差・2 つの工夫の差を同じ物差しで並べた図">
+<line x1="250.0" y1="24" x2="250.0" y2="260" class="ln2"/>
+<text x="250.0" y="278" font-size="11" text-anchor="middle" class="mono">-0.04</text>
+<line x1="362.5" y1="24" x2="362.5" y2="260" class="ln2"/>
+<text x="362.5" y="278" font-size="11" text-anchor="middle" class="mono">-0.02</text>
+<line x1="475.0" y1="24" x2="475.0" y2="260" class="ln"/>
+<text x="475.0" y="278" font-size="11" text-anchor="middle" class="mono">0</text>
+<line x1="587.5" y1="24" x2="587.5" y2="260" class="ln2"/>
+<text x="587.5" y="278" font-size="11" text-anchor="middle" class="mono">+0.02</text>
+<line x1="700.0" y1="24" x2="700.0" y2="260" class="ln2"/>
+<text x="700.0" y="278" font-size="11" text-anchor="middle" class="mono">+0.04</text>
+<text x="475" y="294" font-size="11.5" text-anchor="middle">PHerc1447 の AUC（2 区画の平均）の差</text>
+<text x="10" y="44" font-size="14" font-weight="700">種による揺れ</text>
+<text x="10" y="61" font-size="11" fill="currentColor" style="fill:var(--muted)">元のモデル 7 本（平均からのずれ）</text>
+<line x1="340.8" y1="48" x2="597.6" y2="48" style="stroke:var(--ink)" stroke-width="1"/>
+<circle cx="595.4" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="597.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="376.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="443.8" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="502.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="340.8" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="468.3" cy="48" r="4.2" style="fill:var(--ink)"/>
+<text x="605.6" y="52" font-size="11.5" class="mono">幅 0.046</text>
+<text x="10" y="104" font-size="14" font-weight="700">受賞作の差</text>
+<text x="10" y="121" font-size="11" fill="currentColor" style="fill:var(--muted)">説明ページに書かれた差</text>
+<path d="M497.5 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<path d="M506.5 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<path d="M559.4 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<text x="573.0" y="106" font-size="11.5" class="mono">+0.004〜+0.015</text>
+<text x="10" y="164" font-size="14" font-weight="700">大きいタイル</text>
+<text x="10" y="181" font-size="11" fill="currentColor" style="fill:var(--muted)">同じ種どうしの差 7 つ</text>
+<circle cx="500.9" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="509.3" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="635.9" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="501.4" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="571.2" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="651.1" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="449.7" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<line x1="475.6" y1="180" x2="615.7" y2="180" style="stroke:var(--shu)" stroke-width="2.4"/>
+<circle cx="545.6" cy="180" r="4.2" style="fill:var(--shu)"/>
+<text x="10" y="197" font-size="11.5" class="mono" style="fill:var(--shu)">+0.013［0.000, +0.025］</text>
+<text x="10" y="224" font-size="14" font-weight="700">密なラベル</text>
+<text x="10" y="241" font-size="11" fill="currentColor" style="fill:var(--muted)">同じ種どうしの差 7 つ</text>
+<circle cx="465.4" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="539.7" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="475.0" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="537.2" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="436.5" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="477.0" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="391.5" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<line x1="425.9" y1="240" x2="523.3" y2="240" style="stroke:var(--shu)" stroke-width="2.4"/>
+<circle cx="474.6" cy="240" r="4.2" style="fill:var(--shu)"/>
+<text x="10" y="257" font-size="11.5" class="mono" style="fill:var(--shu)">0.000［-0.009, +0.009］</text>
+</svg>

@@ -1,0 +1,70 @@
+<!--title: 順位の揺れ ― コンテストの 1 位は、どれくらい確かか-->
+<!--desc: 医用画像のコンテスト 150 件を調べた Maier-Hein ほか（2018）、順位の揺れを見せる challengeR（Wiesenfarth ほか 2021）、新しい工夫の効果が公平な比べで消えることを示した nnU-Net Revisited（Isensee ほか 2024）を読み、正解のある区画が 2 つしかない巻物の墨の評価に当てはめる。-->
+<div class="hero">
+  <p class="eyebrow">Maier-Hein ほか 2018 ・ Wiesenfarth ほか 2021 ・ Isensee ほか 2024</p>
+  <h1>順位の揺れ</h1>
+  <p class="lead">前のページは「学習し直すと点が動く」話でした。こちらは「<b>テストに使う例を少し変えると、順位が動く</b>」話です。モデルは同じままでも、どの画像で測るかで 1 位が入れ替わる。医用画像の領域分割のコンテストを大量に調べた論文が、その大きさを測っています。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#winner">1 位はどれくらい確かか</a></li>
+  <li><a href="#show">揺れをどう見せるか</a></li>
+  <li><a href="#vanish">新しい工夫の効果は残るか</a></li>
+  <li><a href="#us">巻物の墨に当てはめると</a></li>
+</ol></nav>
+
+<article>
+<section id="winner">
+  <h2><span class="no">01</span><span class="q">問</span>コンテストの 1 位は、どれくらい確かか</h2>
+  <p class="src">Maier-Hein ほか 38 名. Why rankings of biomedical image analysis competitions should be interpreted with care. Nature Communications 9: 5217, 2018。数字は arXiv の前刷り（1806.02051、題名は「Is the winner really the best?」）の 2 章・Methods から。掲載版と数字が違う所があるかもしれない</p>
+  <p>2016 年末までの医用画像のコンテスト 150 件（549 課題、7 割が領域分割）を集め、どう設計され、どう報告されているかを数えました。さらに 2015 年の領域分割のコンテストの主催者から、参加チームの例ごとの点をもらい、56 課題で「順位がどれくらい動くか」を試しました。学習し直しはしていません。<b>同じ答えのまま、採点の仕方とテストの例を変えた</b>だけです。</p>
+  <dl class="facts">
+    <dt>テストは少ない</dt><dd>テストの例の数は、中央値で 20 件（四分位 12〜33 件）。</dd>
+    <dt>例を引き直す</dt><dd>テストの例を、重複を許して同じ数だけ引き直す（ブートストラップ）を 1000 回。<b>1 位が 1 位のまま安定していた課題は、Dice で 21%、Hausdorff 距離で 11%、その 95% 版で 9%</b>だけ。</dd>
+    <dt>1 件抜くだけ</dt><dd>テストの例を 1 件抜くだけで、1 位以外のチームが 1 位になることが、最大 16% あった。ある課題では、1 位以外のチームの 67% が、どれか 1 件を抜けば 1 位になれた。</dd>
+    <dt>出さない手</dt><dd>いちばん悪い例（Dice 0.5 未満）を出さなければ、1 位でなかった 419 チームの 25% が 1 位になれた。56 課題の 9% では、どのチームも 1 位になれた。</dd>
+    <dt>採点の仕方</dt><dd>平均か中央値か、先に平均してから順位を付けるか、例ごとに順位を付けてから平均するかで、ほぼ全チームの順位が入れ替わる課題もあった。安定するのは「平均で、先に平均してから順位」。</dd>
+    <dt>書いていない</dt><dd>設計に関わる 53 の項目のうち、課題が書いているのは中央値で 64%。欠けた答えの扱いを書いていない課題が 82%。</dd>
+  </dl>
+  <blockquote class="orig">"Even when leaving out only a single test case (and thus computing the ranking with one test case less), other teams than the winning team were ranked first in up to 16% of the cases."<span>テストの例を 1 件抜くだけでも（つまり 1 件少ない例で順位を付けると）、1 位でないチームが 1 位になることが、最大で 16% あった。（2 章）</span></blockquote>
+  <p>論文の勧めは、設計を先に公開すること、<b>順位の安定性をブートストラップで示すこと</b>、1 人の 1 位を決めることに意味があるかを考えること、などです。</p>
+  <aside class="side"><b>注</b>「21%」は課題の数の割合。「1 位が 21% の確率で残る」という意味ではない。論文の図 4 は、課題ごとに「1 位が残ったブートストラップの割合」を描いている。</aside>
+</section>
+
+<section id="show">
+  <h2><span class="no">02</span><span class="q">問</span>順位の揺れは、どう見せればよいか</h2>
+  <p class="src">Wiesenfarth ほか. Methods and open-source toolkit for analyzing and visualizing challenge results. Scientific Reports 11: 2369, 2021。arXiv の前刷り 1910.05121v2 から</p>
+  <p>順位表は「1 位、2 位、3 位」と一列に並べるので、その確かさが見えません。challengeR は、テストの例を引き直して順位を付け直すのを 1000 回くり返し、<b>各モデルが何位になったかの分布</b>を描きます。縦軸が順位、丸の大きさがその順位になった割合です。丸が 1 つにまとまれば確か、いくつも並べば不確か。</p>
+  <p>論文には分かりやすい作り例があります。5 つのモデルの点を、はっきり差のある分布から作った組（c_ideal）と、全部同じ分布から作った組（c_random）。<b>どちらも順位表は 1 位〜5 位で同じ</b>になりますが、引き直すと、前者は順位が動かず、後者はどのモデルも何位にもなります。順位表だけでは、この 2 つを見分けられません。</p>
+  <p>ただし、引き直しが頼れるのは、テストの例がある程度多いときだけです。論文自身が、例の少ない課題では「慎重に扱うべき」と書いています。実データの例（医用画像の 10 課題のコンテストのうち、テストが 10 件しかない課題）では、検定にもとづく順位付けで、どのモデルも、どれかの引き直しで 1 位になりました。</p>
+</section>
+
+<section id="vanish">
+  <h2><span class="no">03</span><span class="q">問</span>新しい工夫の効果は、公平に比べても残るか</h2>
+  <p class="src">Isensee ほか. nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation. arXiv:2404.09556v2（MICCAI 2024 とされるが、掲載ページは未確認）表 1・図 1・2 章・4 章</p>
+  <p>3D の医用画像の領域分割では、Transformer や Mamba を使った新しいモデルが「U-Net を上回った」と次々に報告されてきました。Isensee ほかは、19 の手法を、同じ 6 つのデータ、同じ分け方（5 分割の交差検証）、同じ GPU 1 枚の条件で、すべて一から学習し直しました。</p>
+  <ul class="kp">
+    <li><b>Transformer 系（SwinUNETR・nnFormer・CoTr）は、2018 年の元の nnU-Net に届かなかった</b>。</li>
+    <li><b>U-Mamba の改善は、Mamba の層から来ていなかった</b>。Mamba の層だけを抜いた対照（No-Mamba Base）を足すと、BTCV で 83.69 対 83.51 と、抜いたほうがむしろ高い。改善は、一緒に入れた残差つきの U-Net から来ていた。</li>
+    <li><b>計算量をそろえないと比べにならない</b>。大きなデータ（KiTS・AMOS）では、計算を増やすほど点が上がる（KiTS で 9 時間 86.04 → 66 時間 88.67）。大きな新モデルを、小さな元の nnU-Net と比べてはいけない。</li>
+  </ul>
+  <blockquote class="orig">"comparison against the previously missing baseline 'No-Mamba Base' reveals that the mamba layers actually have no effect on performance, and instead, the originally reported gains were due to coupling the method with a residual U-Net (see P1)."<span>これまで欠けていた対照「No-Mamba Base」と比べると、Mamba の層は性能にまったく効いておらず、報告された改善は、残差つきの U-Net と組み合わせたことによるものだった。（4 章）</span></blockquote>
+  <p>さらに、<b>データが比べに向いているか</b>を、手法の間の点の散らばりと、同じ手法の分け方ごとの散らばりの比で測りました。</p>
+  <div class="eq">$$S_d=\frac{\mathrm{SD}_{\text{手法の間}}}{\mathrm{SD}_{\text{同じ手法の中}}}$$</div>
+  <p>BTCV（30 例）ではこの比が 94% と 1 を下回りました。つまり、手法の違いより、分け方による揺れのほうが大きい。上位の CNN どうしの差は 0.1 ポイントの単位なのに、BTCV の分け方ごとの揺れは約 2.4 ポイントです。論文は、こうしたデータを比べの中心にしないよう勧めています。</p>
+  <p>論文がまとめた落とし穴は 4 つです。① 新しい工夫と、効き目の大きい別の変更（残差の符号器、追加のデータ、事前学習、大きな計算）を一緒に入れる。② きちんと設定した標準の対照がない。③ データが少なすぎる・向いていない。④ 報告がそろっていない（平均の取り方、テスト時の水増し、小さな自前のテスト）。</p>
+  <aside class="side"><b>注</b>ここでの「同じ手法の中の揺れ」は 5 分割の分け方ごとの揺れで、種を変えた揺れではない。論文は種を変えた学習のくり返しを報告していない。</aside>
+</section>
+
+<section id="us">
+  <h2><span class="no">04</span><span class="q">問</span>巻物の墨の評価に当てはめると、どうなるか</h2>
+  <ul class="kp">
+    <li><b>テストの「例」が 2 つしかない</b>。PHerc1447 の正解は w058 と w060 の 2 区画です。区画を単位に引き直すと、できる組は {w058, w058}・{w058, w060}・{w060, w060} の 3 通りだけ。コンテストの中央値 20 件と比べても、桁違いに少ない。</li>
+    <li><b>区画ごとに答えが割れる</b>。手元の 7 本では、密なラベルは w058 で 7 本中 6 本が下がり、w060 で 7 本中 6 本が上がりました。どちらの区画で測るかで、結論が逆になります。</li>
+    <li><b>受賞作の順位も、測る所で入れ替わる</b>。<a href="/jushou#flip">Argus V3 と Reader V3</a> は、PHerc1447 では Argus が上、公式の検証区域では Reader V3 が上でした。</li>
+    <li><b>学習の揺れが、さらに上に乗る</b>。Maier-Hein ほかは、学習済みの答えを固定して、テストの揺れだけを測りました。巻物の墨では、そこに種による揺れ（0.046）が加わります。この論文の不安定さは、むしろ控えめな見積もりです。</li>
+    <li><b>同時に変えたものを切り分ける</b>。reader-v3 は、タイルの大きさと学習の長さを同時に変えました。Isensee ほかの ① の落とし穴です。手元の例は、同じ出発点・同じ歩数・同じ画素の量で、タイルの大きさだけを変えて比べています。</li>
+  </ul>
+  <div class="us"><b>この後の解析</b>区画の数は増やせないので、区画の中を小さなブロックに区切って引き直し、区画の中の揺れを区間に足す予定です（ブロック・ブートストラップ。<a href="/kukan#block">少ない回数で示す 04</a>）。近くの画素は似ているので、画素 1 つずつではなく、まとまりで引き直します。</div>
+</section>
+</article>

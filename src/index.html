@@ -1,0 +1,84 @@
+<!--title: 比べ方を読む ― その差は、学習の揺れより大きいか-->
+<!--desc: 新しいモデルが前のモデルより AUC で 0.005 上だったとき、それは本当の差か。同じ作り方で学習し直すだけで動く「学習の揺れ」と「順位の揺れ」を、Bouthillier・Summers・Picard・Maier-Hein・Isensee・Agarwal・Colas の論文と、ヘルクラネウムの巻物の墨の検出の受賞モデルから読む。-->
+<div class="hero">
+  <p class="eyebrow">論文 11 本と、モデルの説明ページ 6 つを原文で読む</p>
+  <h1>比べ方を読む</h1>
+  <p class="lead">新しいモデルが、前のモデルより 0.005 高い点を出した。これは本当に良くなったのでしょうか。同じ作り方で学習し直すだけでも、点は動きます。テストに使う例を少し変えるだけでも、順位は入れ替わります。このノートは、その<b>揺れの大きさ</b>と、<b>揺れの中で正直に比べる方法</b>を、論文を読んで確かめます。例に使うのは、焦げた古代の巻物から墨を見つけるモデルです。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#fig">一枚の図で</a></li>
+  <li><a href="#why">「なぜ」の一覧</a></li>
+  <li><a href="#pages">ページの順</a></li>
+  <li><a href="#read">論文を読む順</a></li>
+  <li><a href="#rules">このノートの決まり</a></li>
+</ol></nav>
+
+<article>
+<section id="fig">
+  <h2><span class="no">01</span>一枚の図で</h2>
+  <p class="src">手元の測定（PHerc1447 の 2 区画平均の AUC）と、受賞モデルの説明ページの数字</p>
+  <figure class="fig">
+    <!--include: fig/hikaku.svg-->
+    <figcaption><b>図 1</b>いちばん上は、同じ作り方で種だけを変えた墨の検出モデル 7 本の点の、平均からのずれ。幅は 0.046。2 段目は、受賞したモデルが前の最良を上回った差（0.004〜0.015）。下の 2 段は、2 つの工夫（大きいタイル・密なラベル）の効果を、同じ元のモデルから続けた対で測った、種 7 本の差と 95% 区間。</figcaption>
+  </figure>
+  <p>受賞作どうしの差は、種による揺れの中にすっぽり入ります。1 回ずつの学習で「勝った」と言うと、どれくらいの割合で間違えるのか。2 つの工夫のうち、揺れを超えて残るのはどちらか。それを、論文の考え方を借りて確かめていきます。</p>
+  <aside class="side"><b>注</b>種（シード）は、学習の偶然（重みの初期値、データの順番など）を決める乱数の出発点。種を変えると、同じ作り方でも別のモデルができる。</aside>
+</section>
+
+<section id="why">
+  <h2><span class="no">02</span>「なぜ」の一覧</h2>
+  <ol class="why">
+    <li><a href="/maki#ink">炭の墨は、なぜ CT で見えにくいのか</a><span>紙も墨も炭。違いは形にかすかに出る（Parker ほか 2019）</span></li>
+    <li><a href="/maki#now">巻物は、今どこまで読めたのか</a><span>2026 年、PHerc. 1667 を最後まで（Angelotti ほか）</span></li>
+    <li><a href="/jushou#list">受賞作は、何を変えて、どれだけ上がったのか</a><span>差は多くが 0.004〜0.03、ほとんどが 1 回の学習</span></li>
+    <li><a href="/jushou#flip">物差しを変えると、順位は変わるのか</a><span>Argus V3 と Reader V3 は、測る所で入れ替わる</span></li>
+    <li><a href="/yure#why">同じ作り方で、なぜ点が違うのか</a><span>重み 1 つを 10<sup>−10</sup> 変えるだけで、全部作り直したのと同じだけ揺れる</span></li>
+    <li><a href="/yure#size">種をたくさん回すと、どれくらい広がるのか</a><span>1 万本で 1.8 ポイントの幅（Picard）</span></li>
+    <li><a href="/yure#which">どの揺れを数えて比べるべきか</a><span>いちばん大きいのはデータの選び方。1 回ずつの比べは最悪（Bouthillier ほか）</span></li>
+    <li><a href="/juni#winner">コンテストの 1 位は、どれくらい確かか</a><span>テストを 1 件抜くだけで、最大 16% で 1 位が入れ替わる（Maier-Hein ほか）</span></li>
+    <li><a href="/juni#vanish">新しい工夫の効果は、公平に比べても残るか</a><span>Mamba の層を抜いても点は同じだった（Isensee ほか）</span></li>
+    <li><a href="/kukan#point">平均の数字を 1 つ書くだけでは、なぜだめか</a><span>中央値の区間には 50〜100 回要った（Agarwal ほか）</span></li>
+    <li><a href="/kukan#howmany">種は何本あれば足りるのか</a><span>同じ手法どうしでも、5 本だと「有意な差」が出る（Colas ほか）</span></li>
+    <li><a href="/kukan#paired">種 7 本の比べには、どんな区間を付けるのか</a><span>対の t 区間。大きいタイルは +0.013［+0.000, +0.025］</span></li>
+    <li><a href="/tamesu#lessons">本当の差が +0.013 なら、7 本で「効く」と言える見込みは</a><span>2 回に 1 回ほど</span></li>
+  </ol>
+</section>
+
+<section id="pages">
+  <h2><span class="no">03</span>ページの順</h2>
+  <dl class="pages">
+    <dt><span class="n">01</span><a href="/maki">巻物と墨の検出</a></dt><dd>何を比べているのか。CT、仮想の巻き戻し、炭の墨、ink_9um。</dd>
+    <dt><span class="n">02</span><a href="/jushou">受賞モデルの主張</a></dt><dd>reader-v2・v3・v4、Argus V3、Rectina が、何を変え、どこで測り、揺れをどう書いたか。</dd>
+    <dt><span class="n">03</span><a href="/yure">学習の揺れ</a></dt><dd>Summers と Dinneen、Picard、Bouthillier ほか。揺れの出どころと大きさ、比べ方の誤りの率。</dd>
+    <dt><span class="n">04</span><a href="/juni">順位の揺れ</a></dt><dd>Maier-Hein ほか、challengeR、nnU-Net Revisited。テストの例と、同時に変えたもの。</dd>
+    <dt><span class="n">05</span><a href="/kukan">少ない回数で示す</a></dt><dd>Agarwal ほか、Colas ほか。対の t 区間、検出力、ブロックの引き直し、書き方のまとめ。</dd>
+    <dt><span class="n">06</span><a href="/tamesu">やり直しを試す</a></dt><dd>同じ比べを画面の上で 20 回やり直し、区間と 1 回ずつの比べがどれだけ揺れるかを見る。</dd>
+    <dt><span class="n">07</span><a href="/bunken">読む順と文献</a></dt><dd>原文へのリンク、読んだ版、どこを読めばよいか。</dd>
+  </dl>
+</section>
+
+<section id="read">
+  <h2><span class="no">04</span>論文を読む順</h2>
+  <p>原文を読むなら、この順がおすすめです。合わせて半日ほど。詳しくは<a href="/bunken">読む順と文献</a>。</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>順</th><th>何</th><th>時間</th><th>ここで</th></tr></thead>
+    <tr><td class="num">1</td><td>Rectina の説明ページ</td><td class="num">15 分</td><td><a href="/jushou#seed">受賞作 03</a></td></tr>
+    <tr><td class="num">2</td><td>reader-v2・reader-v3・Argus V3 の説明ページ</td><td class="num">45 分</td><td><a href="/jushou">受賞作</a></td></tr>
+    <tr><td class="num">3</td><td>Bouthillier ほか 2021</td><td class="num">2 時間</td><td><a href="/yure#which">揺れ 03</a></td></tr>
+    <tr><td class="num">4</td><td>Maier-Hein ほか 2018</td><td class="num">1.5 時間</td><td><a href="/juni#winner">順位 01</a></td></tr>
+    <tr><td class="num">5</td><td>Agarwal ほか 2021</td><td class="num">2 時間</td><td><a href="/kukan#point">区間 01</a></td></tr>
+  </table></div>
+</section>
+
+<section id="rules">
+  <h2><span class="no">05</span>このノートの決まり</h2>
+  <ul class="kp">
+    <li>数字は原文の表・本文から取り、どこから取ったかを各節の頭に小さく書いています。図の中にしかない数字は使っていません。</li>
+    <li>原文の文は英語のまま短く引き、すぐ下に日本語の訳を付けています。</li>
+    <li>雑誌に載った版ではなく arXiv の前刷りを読んだものは、そう書いています（Maier-Hein ほか、Wiesenfarth ほか）。版によって数字が違うことがあります。</li>
+    <li>図は原文のものを写さず、数字から描き直しました。</li>
+    <li>巻物の墨の例は、手元の RTX 5070 で学習した途中結果です（<a href="https://hikaru-research.web.app/vesuvius/">研究手帳</a>）。論文の主張と、手元の測定と、このノートの考えは分けて書いています。</li>
+  </ul>
+</section>
+</article>

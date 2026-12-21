@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比べ方を読む ― その差は、学習の揺れより大きいか</title>
+<meta name="description" content="新しいモデルが前のモデルより AUC で 0.005 上だったとき、それは本当の差か。同じ作り方で学習し直すだけで動く「学習の揺れ」と「順位の揺れ」を、Bouthillier・Summers・Picard・Maier-Hein・Isensee・Agarwal・Colas の論文と、ヘルクラネウムの巻物の墨の検出の受賞モデルから読む。">
+<link rel="canonical" href="https://kurabekata-note.web.app/">
+<meta property="og:title" content="比べ方を読む ― その差は、学習の揺れより大きいか">
+<meta property="og:description" content="新しいモデルが前のモデルより AUC で 0.005 上だったとき、それは本当の差か。同じ作り方で学習し直すだけで動く「学習の揺れ」と「順位の揺れ」を、Bouthillier・Summers・Picard・Maier-Hein・Isensee・Agarwal・Colas の論文と、ヘルクラネウムの巻物の墨の検出の受賞モデルから読む。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kurabekata-note.web.app/">
+<meta property="og:image" content="https://kurabekata-note.web.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,macros:{'\\R':'\\mathbb{R}','\\E':'\\mathbb{E}','\\N':'\\mathcal{N}'}})"></script>
+<link rel="stylesheet" href="/style.css">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="Vni--_pF_s9ADA-xtSbt_DIjOcew5CdUhflgkWiizew">
+<meta property="og:site_name" content="比べ方を読む">
+<meta property="og:locale" content="ja_JP">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "比べ方を読む", "url": "https://kurabekata-note.web.app/", "inLanguage": "ja", "description": "新しいモデルが前のモデルより AUC で 0.005 上だったとき、それは本当の差か。同じ作り方で学習し直すだけで動く「学習の揺れ」と「順位の揺れ」を、Bouthillier・Summers・Picard・Maier-Hein・Isensee・Agarwal・Colas の論文と、ヘルクラネウムの巻物の墨の検出の受賞モデルから読む。"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">比べ方を読む<span>その差は、学習の揺れより大きいか</span></a><nav><a href="/" aria-current="page">トップ</a><a href="/maki">巻物</a><a href="/jushou">受賞作</a><a href="/yure">揺れ</a><a href="/juni">順位</a><a href="/kukan">区間</a><a href="/tamesu">試す</a><a href="/bunken">文献</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">論文 11 本と、モデルの説明ページ 6 つを原文で読む</p>
+  <h1>比べ方を読む</h1>
+  <p class="lead">新しいモデルが、前のモデルより 0.005 高い点を出した。これは本当に良くなったのでしょうか。同じ作り方で学習し直すだけでも、点は動きます。テストに使う例を少し変えるだけでも、順位は入れ替わります。このノートは、その<b>揺れの大きさ</b>と、<b>揺れの中で正直に比べる方法</b>を、論文を読んで確かめます。例に使うのは、焦げた古代の巻物から墨を見つけるモデルです。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#fig">一枚の図で</a></li>
+  <li><a href="#why">「なぜ」の一覧</a></li>
+  <li><a href="#pages">ページの順</a></li>
+  <li><a href="#read">論文を読む順</a></li>
+  <li><a href="#rules">このノートの決まり</a></li>
+</ol></nav>
+
+<article>
+<section id="fig">
+  <h2><span class="no">01</span>一枚の図で</h2>
+  <p class="src">手元の測定（PHerc1447 の 2 区画平均の AUC）と、受賞モデルの説明ページの数字</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 304" role="img" aria-label="種による揺れ・受賞作の差・2 つの工夫の差を同じ物差しで並べた図">
+<line x1="250.0" y1="24" x2="250.0" y2="260" class="ln2"/>
+<text x="250.0" y="278" font-size="11" text-anchor="middle" class="mono">-0.04</text>
+<line x1="362.5" y1="24" x2="362.5" y2="260" class="ln2"/>
+<text x="362.5" y="278" font-size="11" text-anchor="middle" class="mono">-0.02</text>
+<line x1="475.0" y1="24" x2="475.0" y2="260" class="ln"/>
+<text x="475.0" y="278" font-size="11" text-anchor="middle" class="mono">0</text>
+<line x1="587.5" y1="24" x2="587.5" y2="260" class="ln2"/>
+<text x="587.5" y="278" font-size="11" text-anchor="middle" class="mono">+0.02</text>
+<line x1="700.0" y1="24" x2="700.0" y2="260" class="ln2"/>
+<text x="700.0" y="278" font-size="11" text-anchor="middle" class="mono">+0.04</text>
+<text x="475" y="294" font-size="11.5" text-anchor="middle">PHerc1447 の AUC（2 区画の平均）の差</text>
+<text x="10" y="44" font-size="14" font-weight="700">種による揺れ</text>
+<text x="10" y="61" font-size="11" fill="currentColor" style="fill:var(--muted)">元のモデル 7 本（平均からのずれ）</text>
+<line x1="340.8" y1="48" x2="597.6" y2="48" style="stroke:var(--ink)" stroke-width="1"/>
+<circle cx="595.4" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="597.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="376.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="443.8" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="502.6" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="340.8" cy="48" r="4.2" style="fill:var(--ink)"/>
+<circle cx="468.3" cy="48" r="4.2" style="fill:var(--ink)"/>
+<text x="605.6" y="52" font-size="11.5" class="mono">幅 0.046</text>
+<text x="10" y="104" font-size="14" font-weight="700">受賞作の差</text>
+<text x="10" y="121" font-size="11" fill="currentColor" style="fill:var(--muted)">説明ページに書かれた差</text>
+<path d="M497.5 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<path d="M506.5 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<path d="M559.4 100 l-4.5 -7 h9 z" style="fill:var(--ai)"/>
+<text x="573.0" y="106" font-size="11.5" class="mono">+0.004〜+0.015</text>
+<text x="10" y="164" font-size="14" font-weight="700">大きいタイル</text>
+<text x="10" y="181" font-size="11" fill="currentColor" style="fill:var(--muted)">同じ種どうしの差 7 つ</text>
+<circle cx="500.9" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="509.3" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="635.9" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="501.4" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="571.2" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="651.1" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="449.7" cy="168" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<line x1="475.6" y1="180" x2="615.7" y2="180" style="stroke:var(--shu)" stroke-width="2.4"/>
+<circle cx="545.6" cy="180" r="4.2" style="fill:var(--shu)"/>
+<text x="10" y="197" font-size="11.5" class="mono" style="fill:var(--shu)">+0.013［0.000, +0.025］</text>
+<text x="10" y="224" font-size="14" font-weight="700">密なラベル</text>
+<text x="10" y="241" font-size="11" fill="currentColor" style="fill:var(--muted)">同じ種どうしの差 7 つ</text>
+<circle cx="465.4" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="539.7" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="475.0" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="537.2" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="436.5" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="477.0" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<circle cx="391.5" cy="228" r="3.6" style="fill:none;stroke:var(--ink)" stroke-width="1.2"/>
+<line x1="425.9" y1="240" x2="523.3" y2="240" style="stroke:var(--shu)" stroke-width="2.4"/>
+<circle cx="474.6" cy="240" r="4.2" style="fill:var(--shu)"/>
+<text x="10" y="257" font-size="11.5" class="mono" style="fill:var(--shu)">0.000［-0.009, +0.009］</text>
+</svg>
+    <figcaption><b>図 1</b>いちばん上は、同じ作り方で種だけを変えた墨の検出モデル 7 本の点の、平均からのずれ。幅は 0.046。2 段目は、受賞したモデルが前の最良を上回った差（0.004〜0.015）。下の 2 段は、2 つの工夫（大きいタイル・密なラベル）の効果を、同じ元のモデルから続けた対で測った、種 7 本の差と 95% 区間。</figcaption>
+  </figure>
+  <p>受賞作どうしの差は、種による揺れの中にすっぽり入ります。1 回ずつの学習で「勝った」と言うと、どれくらいの割合で間違えるのか。2 つの工夫のうち、揺れを超えて残るのはどちらか。それを、論文の考え方を借りて確かめていきます。</p>
+  <aside class="side"><b>注</b>種（シード）は、学習の偶然（重みの初期値、データの順番など）を決める乱数の出発点。種を変えると、同じ作り方でも別のモデルができる。</aside>
+</section>
+
+<section id="why">
+  <h2><span class="no">02</span>「なぜ」の一覧</h2>
+  <ol class="why">
+    <li><a href="/maki#ink">炭の墨は、なぜ CT で見えにくいのか</a><span>紙も墨も炭。違いは形にかすかに出る（Parker ほか 2019）</span></li>
+    <li><a href="/maki#now">巻物は、今どこまで読めたのか</a><span>2026 年、PHerc. 1667 を最後まで（Angelotti ほか）</span></li>
+    <li><a href="/jushou#list">受賞作は、何を変えて、どれだけ上がったのか</a><span>差は多くが 0.004〜0.03、ほとんどが 1 回の学習</span></li>
+    <li><a href="/jushou#flip">物差しを変えると、順位は変わるのか</a><span>Argus V3 と Reader V3 は、測る所で入れ替わる</span></li>
+    <li><a href="/yure#why">同じ作り方で、なぜ点が違うのか</a><span>重み 1 つを 10<sup>−10</sup> 変えるだけで、全部作り直したのと同じだけ揺れる</span></li>
+    <li><a href="/yure#size">種をたくさん回すと、どれくらい広がるのか</a><span>1 万本で 1.8 ポイントの幅（Picard）</span></li>
+    <li><a href="/yure#which">どの揺れを数えて比べるべきか</a><span>いちばん大きいのはデータの選び方。1 回ずつの比べは最悪（Bouthillier ほか）</span></li>
+    <li><a href="/juni#winner">コンテストの 1 位は、どれくらい確かか</a><span>テストを 1 件抜くだけで、最大 16% で 1 位が入れ替わる（Maier-Hein ほか）</span></li>
+    <li><a href="/juni#vanish">新しい工夫の効果は、公平に比べても残るか</a><span>Mamba の層を抜いても点は同じだった（Isensee ほか）</span></li>
+    <li><a href="/kukan#point">平均の数字を 1 つ書くだけでは、なぜだめか</a><span>中央値の区間には 50〜100 回要った（Agarwal ほか）</span></li>
+    <li><a href="/kukan#howmany">種は何本あれば足りるのか</a><span>同じ手法どうしでも、5 本だと「有意な差」が出る（Colas ほか）</span></li>
+    <li><a href="/kukan#paired">種 7 本の比べには、どんな区間を付けるのか</a><span>対の t 区間。大きいタイルは +0.013［+0.000, +0.025］</span></li>
+    <li><a href="/tamesu#lessons">本当の差が +0.013 なら、7 本で「効く」と言える見込みは</a><span>2 回に 1 回ほど</span></li>
+  </ol>
+</section>
+
+<section id="pages">
+  <h2><span class="no">03</span>ページの順</h2>
+  <dl class="pages">
+    <dt><span class="n">01</span><a href="/maki">巻物と墨の検出</a></dt><dd>何を比べているのか。CT、仮想の巻き戻し、炭の墨、ink_9um。</dd>
+    <dt><span class="n">02</span><a href="/jushou">受賞モデルの主張</a></dt><dd>reader-v2・v3・v4、Argus V3、Rectina が、何を変え、どこで測り、揺れをどう書いたか。</dd>
+    <dt><span class="n">03</span><a href="/yure">学習の揺れ</a></dt><dd>Summers と Dinneen、Picard、Bouthillier ほか。揺れの出どころと大きさ、比べ方の誤りの率。</dd>
+    <dt><span class="n">04</span><a href="/juni">順位の揺れ</a></dt><dd>Maier-Hein ほか、challengeR、nnU-Net Revisited。テストの例と、同時に変えたもの。</dd>
+    <dt><span class="n">05</span><a href="/kukan">少ない回数で示す</a></dt><dd>Agarwal ほか、Colas ほか。対の t 区間、検出力、ブロックの引き直し、書き方のまとめ。</dd>
+    <dt><span class="n">06</span><a href="/tamesu">やり直しを試す</a></dt><dd>同じ比べを画面の上で 20 回やり直し、区間と 1 回ずつの比べがどれだけ揺れるかを見る。</dd>
+    <dt><span class="n">07</span><a href="/bunken">読む順と文献</a></dt><dd>原文へのリンク、読んだ版、どこを読めばよいか。</dd>
+  </dl>
+</section>
+
+<section id="read">
+  <h2><span class="no">04</span>論文を読む順</h2>
+  <p>原文を読むなら、この順がおすすめです。合わせて半日ほど。詳しくは<a href="/bunken">読む順と文献</a>。</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>順</th><th>何</th><th>時間</th><th>ここで</th></tr></thead>
+    <tr><td class="num">1</td><td>Rectina の説明ページ</td><td class="num">15 分</td><td><a href="/jushou#seed">受賞作 03</a></td></tr>
+    <tr><td class="num">2</td><td>reader-v2・reader-v3・Argus V3 の説明ページ</td><td class="num">45 分</td><td><a href="/jushou">受賞作</a></td></tr>
+    <tr><td class="num">3</td><td>Bouthillier ほか 2021</td><td class="num">2 時間</td><td><a href="/yure#which">揺れ 03</a></td></tr>
+    <tr><td class="num">4</td><td>Maier-Hein ほか 2018</td><td class="num">1.5 時間</td><td><a href="/juni#winner">順位 01</a></td></tr>
+    <tr><td class="num">5</td><td>Agarwal ほか 2021</td><td class="num">2 時間</td><td><a href="/kukan#point">区間 01</a></td></tr>
+  </table></div>
+</section>
+
+<section id="rules">
+  <h2><span class="no">05</span>このノートの決まり</h2>
+  <ul class="kp">
+    <li>数字は原文の表・本文から取り、どこから取ったかを各節の頭に小さく書いています。図の中にしかない数字は使っていません。</li>
+    <li>原文の文は英語のまま短く引き、すぐ下に日本語の訳を付けています。</li>
+    <li>雑誌に載った版ではなく arXiv の前刷りを読んだものは、そう書いています（Maier-Hein ほか、Wiesenfarth ほか）。版によって数字が違うことがあります。</li>
+    <li>図は原文のものを写さず、数字から描き直しました。</li>
+    <li>巻物の墨の例は、手元の RTX 5070 で学習した途中結果です（<a href="https://hikaru-research.web.app/vesuvius/">研究手帳</a>）。論文の主張と、手元の測定と、このノートの考えは分けて書いています。</li>
+  </ul>
+</section>
+</article>
+
+<nav class="pager"><a class="next" href="/maki"><small>次へ →</small>巻物と墨の検出</a></nav>
+</main>
+<footer><div class="wrap">比べ方を読む ・ 論文とモデルの説明ページを、原文を読んで日本語でまとめたノートです。数字は原文の表・図から取り、どこから取ったかを各節の頭に書いています。図は原文のものを写さず、数字から描き直しました。<br>例に使った「種 7 本の比べ」は、<a href="https://hikaru-research.web.app/vesuvius/">研究手帳の途中結果</a>（RTX 5070 で学習）です。<br>関連：<a href="https://rtmdet-note.web.app/">RTMDet を読む</a>・<a href="https://smolvla-note.web.app/">SmolVLA を読む</a>・<a href="https://kalman-note.web.app/">カルマンフィルタ・ノート</a></div></footer>
+<nav class="sister-sites" aria-label="姉妹サイト" style="clear:both;max-width:60rem;margin:2.5rem auto 1rem;padding:0 16px;font-size:13px;line-height:2;text-align:center;opacity:.75"><span style="margin-right:.4em">姉妹サイト：</span><a href="https://manabi-no-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">学びのノート（AI・暗号・哲学・英語・数学）</a> <a href="https://tegaki-oss.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">手で書く OSS（AI に書かせない約束のあるオープンソースと最初の課題）</a> <a href="https://ai-mure.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">AIを群れで回す（Claude Code の力を引き出す設計図）</a> <a href="https://zaiya-ronbun.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">在野で論文を書く（大学に行かずに書きやすい分野と投稿先）</a> <a href="https://hakase-cs.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">社会人博士 CS 分野くらべ（34 分野の研究の難しさ）</a> <a href="https://kalman-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">カルマンフィルタ・ノート（数式で導く状態推定）</a> <a href="https://rtmdet-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">RTMDet を読む（実時間の検出と動的畳み込みを式と実測で）</a> <a href="https://detr-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">DETR を読む（集合として当てる検出と RT-DETR を式と実測で）</a> <a href="https://smolvla-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">SmolVLA を読む（小さなロボットの基盤モデルを式と実測で）</a> <a href="https://gpu-kaibou.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU 解剖ノート（Triton のカーネルで RTX 5070 の中を読む）</a> <a href="https://ie-gpu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU を家のサーバーにする（アプリのアイデアと家でやる理由）</a> <a href="https://api-zukan.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">API ずかん（無料で使える Web API）</a> <a href="https://fukuoka-tsudoi.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">福岡のつどい（勉強会・読書会・集まり）</a> <a href="https://seiho-kenzen.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">生保の健全性くらべ（ソルベンシー・マージン比率・基礎利益）</a> <a href="https://bunka-shihon.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">都道府県の文化資本くらべ（学歴・施設・ふるまいの統計）</a> <a href="https://shichoson-ranking.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">市区町村ランキング（所得・平均年齢・人口）</a> <a href="https://bijutsukan-tanoshimu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">美術館を徹底的に楽しむ（見方の技・研究・全国の美術館）</a></nav><script async src="https://unei-dash.web.app/pv.js" data-site="kurabekata-note"></script>
+</body>
+</html>

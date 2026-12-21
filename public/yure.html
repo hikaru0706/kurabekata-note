@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習の揺れ ― 同じ作り方でも、なぜ点が違うのか｜比べ方を読む</title>
+<meta name="description" content="同じ作り方で学習し直すだけで点が動く理由と大きさを、Summers と Dinneen（ICML 2021）の 1 ビットの実験、Picard（2021）の 1 万本の種、Bouthillier ほか（MLSys 2021）の揺れの出どころと比べ方の誤りの率から読む。">
+<link rel="canonical" href="https://kurabekata-note.web.app/yure">
+<meta property="og:title" content="学習の揺れ ― 同じ作り方でも、なぜ点が違うのか｜比べ方を読む">
+<meta property="og:description" content="同じ作り方で学習し直すだけで点が動く理由と大きさを、Summers と Dinneen（ICML 2021）の 1 ビットの実験、Picard（2021）の 1 万本の種、Bouthillier ほか（MLSys 2021）の揺れの出どころと比べ方の誤りの率から読む。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kurabekata-note.web.app/yure">
+<meta property="og:image" content="https://kurabekata-note.web.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,macros:{'\\R':'\\mathbb{R}','\\E':'\\mathbb{E}','\\N':'\\mathcal{N}'}})"></script>
+<link rel="stylesheet" href="/style.css">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="Vni--_pF_s9ADA-xtSbt_DIjOcew5CdUhflgkWiizew">
+<meta property="og:site_name" content="比べ方を読む">
+<meta property="og:locale" content="ja_JP">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "学習の揺れ ― 同じ作り方でも、なぜ点が違うのか｜比べ方を読む", "url": "https://kurabekata-note.web.app/yure", "inLanguage": "ja", "isPartOf": {"@type": "WebSite", "name": "比べ方を読む", "url": "https://kurabekata-note.web.app/"}, "description": "同じ作り方で学習し直すだけで点が動く理由と大きさを、Summers と Dinneen（ICML 2021）の 1 ビットの実験、Picard（2021）の 1 万本の種、Bouthillier ほか（MLSys 2021）の揺れの出どころと比べ方の誤りの率から読む。"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">比べ方を読む<span>その差は、学習の揺れより大きいか</span></a><nav><a href="/">トップ</a><a href="/maki">巻物</a><a href="/jushou">受賞作</a><a href="/yure" aria-current="page">揺れ</a><a href="/juni">順位</a><a href="/kukan">区間</a><a href="/tamesu">試す</a><a href="/bunken">文献</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">Summers・Dinneen 2021 ・ Picard 2021 ・ Bouthillier ほか 2021</p>
+  <h1>学習の揺れ</h1>
+  <p class="lead">同じデータ、同じ設定、同じプログラムで学習し直しても、できあがるモデルの点は少しずつ違います。この「揺れ」は、どこから来て、どれくらいの大きさで、比べにどう効くのか。3 本の論文が、それぞれ違う角度から答えています。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#why">なぜ揺れるのか</a></li>
+  <li><a href="#size">どれくらい揺れるのか</a></li>
+  <li><a href="#which">何の揺れを数えるか</a></li>
+  <li><a href="#us">例に当てはめると</a></li>
+</ol></nav>
+
+<article>
+<section id="why">
+  <h2><span class="no">01</span><span class="q">問</span>同じ作り方で、なぜ点が違うのか</h2>
+  <p class="src">Summers, Dinneen. Nondeterminism and Instability in Neural Network Optimization. ICML 2021（PMLR 139: 9913–9922）表 1・表 3、3.2 節・4.1 節</p>
+  <p>学習には、偶然が入る所がいくつもあります。重みの初期値、データを見る順番、データの水増し（切り抜き・反転）、そして GPU の計算の順番です。GPU は足し算の順番が毎回少し違うことがあり、小数の丸めが変わります。</p>
+  <p>Summers と Dinneen は、CIFAR-10 の画像分類（ResNet-14、正解率 90%）で、偶然の出どころを<b>一つずつ</b>動かし、ほかを止めて、それぞれ 100 回学習しました。</p>
+  <div class="tablewrap"><table>
+    <caption>表 A　どれか 1 つだけを動かしたときの、100 回の正解率の標準偏差（原文 表 1・表 3 から）</caption>
+    <thead><tr><th>動かしたもの</th><th class="num">標準偏差（%）</th></tr></thead>
+    <tr><td>重みの初期値</td><td class="num">0.23</td></tr>
+    <tr><td>データを見る順番</td><td class="num">0.25</td></tr>
+    <tr><td>データの水増し</td><td class="num">0.23</td></tr>
+    <tr><td>GPU（cuDNN）の計算の順番だけ</td><td class="num">0.22</td></tr>
+    <tr><td>すべて</td><td class="num">0.26</td></tr>
+    <tr class="me"><td>初期値の重み 1 つを、いちばん小さな刻み（約 5×10<sup>−10</sup>）だけ変える</td><td class="num">0.21</td></tr>
+  </table></div>
+  <p>どれを動かしても、揺れの大きさはほぼ同じでした（互いに 2 割以内）。いちばん驚くのは最後の行です。何百万ある重みのうち 1 つを、コンピュータで表せる最小の量だけ変えると、それだけで「すべてを動かした」のと同じくらい揺れます。</p>
+  <div class="tablewrap"><table>
+    <caption>表 B　重み 1 つを 5×10<sup>−10</sup> だけ変えた 2 本の、正解率（%）の開き方（原文 4.1 節）</caption>
+    <thead><tr><th></th><th class="num">1 周目</th><th class="num">2 周目</th><th class="num">3 周目</th><th class="num">最後</th></tr></thead>
+    <tr><td>元のまま</td><td class="num">25.74</td><td class="num">33.45</td><td class="num">41.27</td><td class="num">90.12</td></tr>
+    <tr><td>1 つだけ変えた</td><td class="num">25.56</td><td class="num">31.12</td><td class="num">30.85</td><td class="num">90.0</td></tr>
+  </table></div>
+  <p>3 周目には 10 ポイントも開きます。学習の途中は、小さな違いを大きく育てる「不安定な」計算なのです。最後に正解率がそろうのは、どちらも同じくらい良い場所にたどり着くからで、<b>同じモデルになるからではありません</b>（2 本が違う答えを出す画像は約 1 割）。</p>
+  <blockquote class="orig">"changes on the order of 10^-10 in a single weight at initialization can have as much effect as reinitializing all weights to completely random values."<span>初期値の重み 1 つを 10<sup>−10</sup> ほど変えるだけで、重みをすべて新しい乱数で作り直すのと同じくらいの影響がありうる。（7 節）</span></blockquote>
+  <aside class="side"><b>注</b>GPU の計算の順番は「種」で固定できない。決定的な計算に切り替えることはできるが、論文の試しでは約 15% 遅くなった。</aside>
+  <p>揺れを減らす方法として効いたのは、<b>何本かを平均すること</b>（2 本で標準偏差 0.26 → 0.19、5 本で 0.12）と、学習中の途中の重みを束ねる安い平均、テスト時の水増しでした。学習の設定をいじる工夫（勢いの値、Adam、勾配の切り詰めなど）は、揺れを減らしませんでした。</p>
+</section>
+
+<section id="size">
+  <h2><span class="no">02</span><span class="q">問</span>種をたくさん回すと、どれくらい広がるのか</h2>
+  <p class="src">Picard. torch.manual_seed(3407) is all you need. arXiv:2109.08203（v2、2023）表 1・表 2、4 章</p>
+  <p>Picard は、種（乱数の出発点。初期値・順番・水増しをまとめて決める）だけを変えて、CIFAR-10 の小さな ResNet を 1 万回学習しました。1 回 30 秒の短い学習です。</p>
+  <dl class="facts">
+    <dt>1 万本</dt><dd>正解率 90.02 ± 0.23%（標準偏差）。いちばん悪い種 89.01%、いちばん良い種 90.83%。差は 1.82 ポイント。</dd>
+    <dt>長めの学習</dt><dd>500 本で 90.70 ± 0.20%（90.14〜91.41）。学習を延ばしても、種による幅は縮まなかった。</dd>
+    <dt>ImageNet</dt><dd>学習済みの重みから最後の層だけ作り直し、50 本。それでも最小と最大の差は約 0.5 ポイント（ResNet50 で 75.25〜75.69）。</dd>
+  </dl>
+  <blockquote class="orig">"Hence a 0.5% difference in accuracy could be entirely explained by just a seed difference, without having chosen a particularly bad or good seed."<span>だから、正解率の 0.5% の差は、とくに良い種や悪い種を選ばなくても、種の違いだけで説明できてしまう。（4.1 節）</span></blockquote>
+  <p>題名の 3407 は冗談で、本文に根拠はありません。言いたいのは「良い種を引けば、それだけで論文になる程度の差が出る」ことです。勧めているのは、種を変えて何本か学習し、<b>平均・標準偏差・最小・最大</b>を書くこと。</p>
+  <aside class="side"><b>注</b>1 万本の端が平均から 3.5〜4.4 標準偏差離れているのは、ふつうの釣り鐘の形の分布から 1 万回引けば出る程度の外れ（読み手の計算で、論文の主張ではない）。「とんでもない種」があるというより、「たくさん引けば端が出る」。</aside>
+</section>
+
+<section id="which">
+  <h2><span class="no">03</span><span class="q">問</span>どの揺れを数えて比べるべきか</h2>
+  <p class="src">Bouthillier ほか 17 名. Accounting for Variance in Machine Learning Benchmarks. MLSys 2021（arXiv:2103.03098）2.2 節・3 章・4 章・付録 C</p>
+  <p>Bouthillier ほかは、画像分類・領域分割・文の分類・分子の結合の 5 つの課題で、揺れの出どころを 200 回ずつ動かして測りました（計算に約 8 GPU 年）。</p>
+  <ol class="kp">
+    <li><b>いちばん大きいのは、データの選び方</b>（どの例が学習とテストに入るか）。重みの初期値の揺れは、その半分に満たず、データの順番と同じくらい。ハイパーパラメータの探索の揺れも、初期値と同じくらいある。</li>
+    <li><b>初期値の種だけを変えて何本回しても、それ以外を固定していると、ある所で誤差が減らなくなる</b>。固定したもの（データの分け方、探索で決めた設定）のせいで、何本回しても同じ方向にずれるから。</li>
+    <li><b>1 回ずつの比べは、比べ方として最悪</b>。実際の課題の揺れの大きさを使った模擬では、偽の「勝ち」が約 10%、本当の勝ちを見逃すのが約 75%。</li>
+  </ol>
+  <div class="eq"><div class="eqrow">$$\mathrm{Var}(\tilde\mu_{(k)}\mid\xi)=\frac{\mathrm{Var}(\hat R_e\mid\xi)}{k}+\frac{k-1}{k}\,\rho\,\mathrm{Var}(\hat R_e\mid\xi)$$</div></div>
+  <p>上の式（原文の式 7）がその理由です。\(k\) 本の平均の揺れは、1 項目は \(k\) で割れて小さくなりますが、2 項目は本数が増えても残ります。\(\rho\) は、固定したもののせいで \(k\) 本がそろって同じ方向に動く度合い（相関）です。</p>
+  <p>そのうえで、論文は「平均の差」ではなく、<b>A が B に勝つ確率</b>で判断することを勧めます。</p>
+  <div class="eq"><div class="eqrow">$$P(A>B)=\frac1k\sum_{i=1}^{k}\mathbb{I}\{\hat R^A_{e_i}>\hat R^B_{e_i}\}$$</div></div>
+  <p>対にした \(k\) 回の比べのうち、A が勝った割合です。0.5 なら五分五分。論文はこれに区間を付け、区間の下が 0.5 を超えれば「偶然ではない」、区間の上が 0.75 を超えれば「意味のある大きさ」とします。0.75 を目安にしたとき、見逃しと偽の勝ちをそれぞれ 5% に抑えるには <b>29 回</b>要る、と計算しています（付録 C.3）。</p>
+  <blockquote class="orig">"Pairing is a simple but powerful way of increasing the power of statistical tests, that is, enabling the reliable detection of difference with smaller sample sizes."<span>対にするのは、簡単だが強い方法で、検定の力を上げる。つまり、少ない回数で差を確かに見つけられるようにする。（付録 C.2）</span></blockquote>
+</section>
+
+<section id="us">
+  <h2><span class="no">04</span><span class="q">問</span>巻物の墨の例に当てはめると、どうなるか</h2>
+  <p class="src">手元の測定（研究手帳の途中結果、PHerc1447 の 2 区画平均の AUC）</p>
+  <ul class="kp">
+    <li><b>同じ種でも、別のモデルになる</b>。公開の種 42 は 0.697、同じ作り方・同じ種 42 で手元で学び直すと 0.658。差は 0.039 で、種 7 本の幅 0.046 とほぼ同じです。Summers と Dinneen の言うとおり、GPU の計算の揺れだけで「新しく 1 本引いた」のと変わりません。だから、学び直しは別の種として数えています。</li>
+    <li><b>7 本の幅 0.046 は、ふつうの大きさ</b>。標準偏差 0.018 の釣り鐘から 7 本引くと、幅はふつう標準偏差の約 2.7 倍（0.049）になります。とくに変な種が混じっているわけではありません。</li>
+    <li><b>対の作り方が、Summers の実験とは違う</b>。ここでの「対」は、同じ種の数を使うだけでなく、<b>学習済みの同じ元のモデルから</b>工夫あり・なしを 2 万歩ずつ続けたものです。出発点の重みそのものを共有するので、2 本は強く似ます。同じ種どうしの差の標準偏差は 0.0135 で、違う種どうしの比べで見込まれる約 0.0255 の半分ほど。対にしたことが効いています。</li>
+    <li><b>数えていない揺れがある</b>。Bouthillier ほかの言ういちばん大きな揺れ、データの選び方は動かしていません。テストは PHerc1447 の 2 区画だけで、学習データも固定です。だから言えるのは「この巻物のこの 2 区画では」まで。区画の選び方の揺れは、<a href="/juni">次のページ</a>の話です。</li>
+    <li><b>本数は足りているか</b>。勝った割合で言うと、同じ種どうしで 7 回中 6 回（0.86）、違う種どうしで 42 通り中 31 通り（0.74）。Bouthillier ほかの目安 0.75 の近くですが、彼らが求める 29 回にはだいぶ足りません。</li>
+  </ul>
+  <p>ここまでで「揺れがある」ことは分かりました。では、少ない本数で、何をどう書けば正直か。それは<a href="/kukan">少ない回数で示す</a>のページで読みます。</p>
+</section>
+</article>
+
+<nav class="pager"><a href="/jushou"><small>← 前へ</small>受賞モデルの主張</a><a class="next" href="/juni"><small>次へ →</small>順位の揺れ</a></nav>
+</main>
+<footer><div class="wrap">比べ方を読む ・ 論文とモデルの説明ページを、原文を読んで日本語でまとめたノートです。数字は原文の表・図から取り、どこから取ったかを各節の頭に書いています。図は原文のものを写さず、数字から描き直しました。<br>例に使った「種 7 本の比べ」は、<a href="https://hikaru-research.web.app/vesuvius/">研究手帳の途中結果</a>（RTX 5070 で学習）です。<br>関連：<a href="https://rtmdet-note.web.app/">RTMDet を読む</a>・<a href="https://smolvla-note.web.app/">SmolVLA を読む</a>・<a href="https://kalman-note.web.app/">カルマンフィルタ・ノート</a></div></footer>
+<nav class="sister-sites" aria-label="姉妹サイト" style="clear:both;max-width:60rem;margin:2.5rem auto 1rem;padding:0 16px;font-size:13px;line-height:2;text-align:center;opacity:.75"><span style="margin-right:.4em">姉妹サイト：</span><a href="https://manabi-no-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">学びのノート（AI・暗号・哲学・英語・数学）</a> <a href="https://tegaki-oss.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">手で書く OSS（AI に書かせない約束のあるオープンソースと最初の課題）</a> <a href="https://ai-mure.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">AIを群れで回す（Claude Code の力を引き出す設計図）</a> <a href="https://zaiya-ronbun.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">在野で論文を書く（大学に行かずに書きやすい分野と投稿先）</a> <a href="https://hakase-cs.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">社会人博士 CS 分野くらべ（34 分野の研究の難しさ）</a> <a href="https://kalman-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">カルマンフィルタ・ノート（数式で導く状態推定）</a> <a href="https://rtmdet-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">RTMDet を読む（実時間の検出と動的畳み込みを式と実測で）</a> <a href="https://detr-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">DETR を読む（集合として当てる検出と RT-DETR を式と実測で）</a> <a href="https://smolvla-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">SmolVLA を読む（小さなロボットの基盤モデルを式と実測で）</a> <a href="https://gpu-kaibou.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU 解剖ノート（Triton のカーネルで RTX 5070 の中を読む）</a> <a href="https://ie-gpu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU を家のサーバーにする（アプリのアイデアと家でやる理由）</a> <a href="https://api-zukan.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">API ずかん（無料で使える Web API）</a> <a href="https://fukuoka-tsudoi.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">福岡のつどい（勉強会・読書会・集まり）</a> <a href="https://seiho-kenzen.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">生保の健全性くらべ（ソルベンシー・マージン比率・基礎利益）</a> <a href="https://bunka-shihon.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">都道府県の文化資本くらべ（学歴・施設・ふるまいの統計）</a> <a href="https://shichoson-ranking.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">市区町村ランキング（所得・平均年齢・人口）</a> <a href="https://bijutsukan-tanoshimu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">美術館を徹底的に楽しむ（見方の技・研究・全国の美術館）</a></nav><script async src="https://unei-dash.web.app/pv.js" data-site="kurabekata-note"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>少ない回数で示す ― 区間・本数・ブロックの引き直し｜比べ方を読む</title>
+<meta name="description" content="学習を数回しかできないとき、結果をどう示せば正直か。Agarwal ほか（NeurIPS 2021）の区間・IQM・改善の確率、Colas ほか（2018）の種の本数と検出力を読み、種 7 本の対の比べの t 区間・符号の数え・要る本数、区画の中の揺れを入れるブロック・ブートストラップに当てはめる。">
+<link rel="canonical" href="https://kurabekata-note.web.app/kukan">
+<meta property="og:title" content="少ない回数で示す ― 区間・本数・ブロックの引き直し｜比べ方を読む">
+<meta property="og:description" content="学習を数回しかできないとき、結果をどう示せば正直か。Agarwal ほか（NeurIPS 2021）の区間・IQM・改善の確率、Colas ほか（2018）の種の本数と検出力を読み、種 7 本の対の比べの t 区間・符号の数え・要る本数、区画の中の揺れを入れるブロック・ブートストラップに当てはめる。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kurabekata-note.web.app/kukan">
+<meta property="og:image" content="https://kurabekata-note.web.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,macros:{'\\R':'\\mathbb{R}','\\E':'\\mathbb{E}','\\N':'\\mathcal{N}'}})"></script>
+<link rel="stylesheet" href="/style.css">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="Vni--_pF_s9ADA-xtSbt_DIjOcew5CdUhflgkWiizew">
+<meta property="og:site_name" content="比べ方を読む">
+<meta property="og:locale" content="ja_JP">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "少ない回数で示す ― 区間・本数・ブロックの引き直し｜比べ方を読む", "url": "https://kurabekata-note.web.app/kukan", "inLanguage": "ja", "isPartOf": {"@type": "WebSite", "name": "比べ方を読む", "url": "https://kurabekata-note.web.app/"}, "description": "学習を数回しかできないとき、結果をどう示せば正直か。Agarwal ほか（NeurIPS 2021）の区間・IQM・改善の確率、Colas ほか（2018）の種の本数と検出力を読み、種 7 本の対の比べの t 区間・符号の数え・要る本数、区画の中の揺れを入れるブロック・ブートストラップに当てはめる。"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">比べ方を読む<span>その差は、学習の揺れより大きいか</span></a><nav><a href="/">トップ</a><a href="/maki">巻物</a><a href="/jushou">受賞作</a><a href="/yure">揺れ</a><a href="/juni">順位</a><a href="/kukan" aria-current="page">区間</a><a href="/tamesu">試す</a><a href="/bunken">文献</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">Agarwal ほか 2021 ・ Colas ほか 2018 ・ 対の t 区間 ・ ブロック・ブートストラップ</p>
+  <h1>少ない回数で示す</h1>
+  <p class="lead">学習 1 回に何時間もかかると、種を 30 本も回せません。では、数本の結果をどう書けば正直か。強化学習の分野は、まさにこの問題で一度つまずき、2 本の論文が処方を出しました。それを、種 7 本の巻物の墨の比べに当てはめます。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#point">1 つの数字ではなぜだめか</a></li>
+  <li><a href="#howmany">何本あれば足りるか</a></li>
+  <li><a href="#paired">対の比べの区間</a></li>
+  <li><a href="#block">区画の中の揺れ</a></li>
+  <li><a href="#check">書き方のまとめ</a></li>
+</ol></nav>
+
+<article>
+<section id="point">
+  <h2><span class="no">01</span><span class="q">問</span>平均の数字を 1 つ書くだけでは、なぜだめか</h2>
+  <p class="src">Agarwal, Schwarzer, Castro, Courville, Bellemare. Deep Reinforcement Learning at the Edge of the Statistical Precipice. NeurIPS 2021（優秀論文賞）。arXiv:2108.13264 の 3 章・4 章・付録 A</p>
+  <p>強化学習では、1 回の学習が重く、1 つの課題に 3〜10 回の学習で比べるのがふつうでした。Agarwal ほかは、Atari の 26 のゲームで 5 つの手法を<b>それぞれ 100 回</b>学習し（約 1.8 万回、GPU で数千日）、そこから 3 回・5 回・10 回…を引き直して、「少ない回数で書いた数字がどれだけ揺れるか」を測りました。</p>
+  <dl class="facts">
+    <dt>数字が揺れる</dt><dd>論文に書かれた中央値は、自分自身の引き直しの分布の端にあることが多かった。書かれた数字の上では OTR が DER に勝っていたが、引き直すと、DER のほうが良いかもしれないと分かった。</dd>
+    <dt>何回要るか</dt><dd>「20〜30 回あれば十分」という言い伝えに対し、中央値に 95% 区間を付けると、50〜100 回要った。</dd>
+    <dt>測り方の差</dt><dd>学習中の最高点を報告するか最後の点を報告するかで、手法の間の差より大きく点が変わることがあった。</dd>
+    <dt>改善の確率</dt><dd>Procgen では、ある手法が前の手法を上回る確率は 40〜50% しかなかった。論文に書かれた改善の多くは「50〜70% の確からしさ」だった。</dd>
+  </dl>
+  <blockquote class="orig">"Ignoring the statistical uncertainty in deep RL results gives a false impression of fast scientific progress in the field."<span>深層強化学習の結果の統計的な不確かさを無視すると、この分野が速く進んでいるという誤った印象を与える。（1 章）</span></blockquote>
+  <p>論文の勧めは 4 つです。① 点ではなく<b>区間</b>を書く。② 上位と下位の 25% を除いた平均（IQM）を使う。外れ値に強く、中央値より少ない回数で安定する。③ 課題ごとの表ではなく、点の分布（性能のプロファイル）を描く。④ 「A が B を上回る確率」を区間つきで書く。そして、「有意かどうか」の二択で語らないこと。</p>
+  <div class="eq"><div class="eqrow">$$P(X>Y)=\frac{1}{NK}\sum_{i=1}^{N}\sum_{j=1}^{K} S(x_i, y_j),$$ $$S=\begin{cases}1 & y_j<x_i\\ \tfrac12 & y_j=x_i\\ 0 & y_j>x_i\end{cases}$$</div></div>
+  <p>上の式は、X の \(N\) 回と Y の \(K\) 回のすべての組で、X が勝った割合です（Mann–Whitney の統計量）。手元の 7 本で、違う種どうしの 42 通りのうち大きいタイルが上だった 31 通り（0.74）は、まさにこれに当たります。論文は、この確率の区間の上の端が 0.75 を超えるかを「意味のある大きさ」の目安にしています。</p>
+  <aside class="side"><b>注</b>この論文の引き直し（層別ブートストラップ）は、たくさんの課題をまとめるための道具。課題が 1 つで回数が少ないと、区間が狭く出すぎる。論文の付録では、1 課題の区間がほぼ正しくなるのに 20〜30 回要った。</aside>
+</section>
+
+<section id="howmany">
+  <h2><span class="no">02</span><span class="q">問</span>種は何本あれば足りるのか</h2>
+  <p class="src">Colas, Sigaud, Oudeyer. How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments. arXiv:1806.08295（v2、2018）3〜5 章</p>
+  <p>Colas ほかは、ロボットの歩行のシミュレータで、具体例を使って説明します。</p>
+  <ol class="kp">
+    <li><b>同じ手法を 2 回、種 5 本ずつ回すと、「有意な差」が出た</b>（Welch の t 検定で p = 0.031）。同じ手法なのだから、これは偽の差です。種 5 本では、こういう偽の差が、ブートストラップの検定で約 10%、t 検定でも 5% を超えて起きました。</li>
+    <li><b>本当に差がある 2 つの手法を種 5 本で比べると、検出力は 49%</b>。差を見つけられる見込みが半分しかない。10 本にして、見逃しの率がやっと 19% になりました。</li>
+    <li><b>試しの数本で見積もった標準偏差は、小さく出やすい</b>。それで要る本数を計算すると、17 本要るはずが 7 本と出てしまう例を示しています。</li>
+  </ol>
+  <p>論文の勧めは、ブートストラップより Welch の t 検定を使うこと、ブートストラップは 20 本未満では使わないこと、試しは 20 本以上で行うこと、<b>計算で出た本数より多く回すこと</b>、です。</p>
+  <blockquote class="orig">"t &lt; t_alpha does not mean there is no difference between the performances of both algorithms. It only means there is not enough evidence to prove its existence"<span>t が境目に届かないことは、2 つの手法に差がないことを意味しない。差があると示すだけの証拠が足りない、という意味でしかない。（3.1 節）</span></blockquote>
+</section>
+
+<section id="paired">
+  <h2><span class="no">03</span><span class="q">問</span>種 7 本の対の比べには、どんな区間を付けるのか</h2>
+  <p class="src">対の t 区間（統計の教科書どおり）。数字は手元の 7 本の PHerc1447 の 2 区画平均、計算は tools/verify.py と SciPy</p>
+  <p>工夫あり・なしを同じ元のモデルから作ると、種ごとに差 \(x_1, \dots, x_n\) が 1 つずつ得られます。比べは「この差の平均が 0 かどうか」になり、2 群の比べではなく 1 群の問題になります。</p>
+  <div class="eq"><div class="eqrow">$$\bar x \pm t_{0.975,\,n-1}\,\frac{s}{\sqrt n}$$</div></div>
+  <div class="tablewrap"><table>
+    <caption>大きいタイル（384 px − 128 px）、種 7 本</caption>
+    <thead><tr><th>見方</th><th>値</th><th>読み方</th></tr></thead>
+    <tr><td>差の平均と標準偏差</td><td class="num">+0.0126、0.0135</td><td>7 本中 6 本が正</td></tr>
+    <tr><td>95% の t 区間</td><td class="num">［+0.0001, +0.0250］</td><td>下の端が 0 すれすれ。t = 2.47、p = 0.049</td></tr>
+    <tr><td>符号だけで数える（符号検定）</td><td class="num">p = 0.125</td><td>7 本中 6 本が正、だけでは 95% の証拠にならない</td></tr>
+    <tr><td>標準偏差そのものの 95% 区間</td><td class="num">0.0087〜0.0297</td><td>7 本から見積もった揺れも、3 倍ほどの幅で不確か</td></tr>
+    <tr class="me"><td>本当の差が +0.013 のときの検出力（7 本）</td><td class="num">57%</td><td>2 回に 1 回ほどしか「効く」と言えない。80% にするには 11 本</td></tr>
+    <tr><td>本当の差が半分（+0.0065）なら</td><td class="num">19%</td><td>80% にするには 36 本</td></tr>
+  </table></div>
+  <p>正直な書き方は「種 7 本の同じ種どうしの差の平均は +0.013、95% 区間は +0.000〜+0.025、7 本中 6 本が正」です。<b>「有意に効いた」でも「効かなかった」でもなく、効果の大きさと、その不確かさをそのまま書く</b>。Agarwal ほかと Colas ほかが、そろって勧める書き方です。7 本の差にブートストラップを使うのは、2 本の論文どちらも勧めていません。</p>
+  <p>この 57% は、<a href="/tamesu">やり直しを試す</a>のページで、同じ比べを何度もやり直して確かめられます。</p>
+</section>
+
+<section id="block">
+  <h2><span class="no">04</span><span class="q">問</span>区画の中の揺れは、どう区間に入れるのか</h2>
+  <p class="src">ブロック・ブートストラップ（Künsch 1989 が 1 次元の時系列について示した方法。原典は未確認で、二次資料から。2 次元の画像への当てはめは、このノートの考え）</p>
+  <p>上の t 区間は、種による揺れだけを数えています。テストの区画は 2 つで固定なので、「別の場所で測ったら」という揺れは入っていません。区画の数は増やせないので、区画の中を引き直します。</p>
+  <p>ただし、画素 1 つずつを引き直すと、うまくいきません。隣どうしの画素は、同じ字の同じ線の上にあって、ほとんど同じ答えになるからです。100 万画素あっても、独立な情報は 100 万個分ありません。そこで、区画を<b>ブロック</b>（たとえば 1 辺数百画素の四角）に区切り、ブロックを単位に重複を許して引き直します。ブロックの中のつながりは保ったまま、ブロックの間の揺れを数えられます。</p>
+  <ol class="kp">
+    <li>w058 と w060 を、それぞれ同じ大きさのブロックに区切る（区画ごとに分けて引き直す。Agarwal ほかの「層別」と同じ考え）。</li>
+    <li>ブロックを引き直して、7 本 × 2 つの工夫のすべてのモデルの AUC を、<b>同じ引き直しで</b>計算し直す（対を崩さない）。</li>
+    <li>種ごとの差の平均を出す。これを何千回もくり返し、平均の分布から区間を作る。</li>
+  </ol>
+  <p>ブロックの大きさは、つながりが切れる距離より大きくする必要があります。大きすぎるとブロックの数が減り、区間があてにならなくなります。いくつかの大きさで試し、結果が大きく変わらないことを確かめる予定です。</p>
+</section>
+
+<section id="check">
+  <h2><span class="no">05</span>書き方のまとめ</h2>
+  <p>5 本の論文から、少ない回数の比べで守ることを並べます。</p>
+  <ol class="kp">
+    <li><b>同じ出発点から、ほかを全部そろえて、1 つだけ変える</b>（Isensee ほかの ①、Bouthillier ほかの「対にする」）。</li>
+    <li><b>種は複数。種ごとの値をすべて書く</b>（Picard：平均・標準偏差・最小・最大。Agarwal ほか：全部の回を公開）。</li>
+    <li><b>差には区間を付ける</b>。対なら t 区間。数本のブートストラップは使わない（Colas ほか、Agarwal ほか）。</li>
+    <li><b>差の大きさを、種による揺れと並べる</b>。区間が 0 をまたぐかだけで語らない。</li>
+    <li><b>正の本数と、違う種での 1 回ずつの比べの当たり率も書く</b>（Bouthillier ほか、Agarwal ほかの「上回る確率」）。</li>
+    <li><b>テストの出どころを書く</b>。同じ巻物の別の区画か、巻物ごと未使用か。正解は人の注釈か、モデルの出力か。テストを見て設計や選択をしていないか（Maier-Hein ほか、受賞作の説明ページ）。</li>
+    <li><b>テストの揺れも見積もる</b>。例が少なければ、ブロックで引き直す（Maier-Hein ほか、Wiesenfarth ほか）。</li>
+    <li><b>本数を決めるとき、試しの数本の揺れを信じすぎない</b>。計算より多めに回す（Colas ほか）。</li>
+  </ol>
+</section>
+</article>
+
+<nav class="pager"><a href="/juni"><small>← 前へ</small>順位の揺れ</a><a class="next" href="/tamesu"><small>次へ →</small>やり直しを試す</a></nav>
+</main>
+<footer><div class="wrap">比べ方を読む ・ 論文とモデルの説明ページを、原文を読んで日本語でまとめたノートです。数字は原文の表・図から取り、どこから取ったかを各節の頭に書いています。図は原文のものを写さず、数字から描き直しました。<br>例に使った「種 7 本の比べ」は、<a href="https://hikaru-research.web.app/vesuvius/">研究手帳の途中結果</a>（RTX 5070 で学習）です。<br>関連：<a href="https://rtmdet-note.web.app/">RTMDet を読む</a>・<a href="https://smolvla-note.web.app/">SmolVLA を読む</a>・<a href="https://kalman-note.web.app/">カルマンフィルタ・ノート</a></div></footer>
+<nav class="sister-sites" aria-label="姉妹サイト" style="clear:both;max-width:60rem;margin:2.5rem auto 1rem;padding:0 16px;font-size:13px;line-height:2;text-align:center;opacity:.75"><span style="margin-right:.4em">姉妹サイト：</span><a href="https://manabi-no-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">学びのノート（AI・暗号・哲学・英語・数学）</a> <a href="https://tegaki-oss.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">手で書く OSS（AI に書かせない約束のあるオープンソースと最初の課題）</a> <a href="https://ai-mure.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">AIを群れで回す（Claude Code の力を引き出す設計図）</a> <a href="https://zaiya-ronbun.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">在野で論文を書く（大学に行かずに書きやすい分野と投稿先）</a> <a href="https://hakase-cs.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">社会人博士 CS 分野くらべ（34 分野の研究の難しさ）</a> <a href="https://kalman-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">カルマンフィルタ・ノート（数式で導く状態推定）</a> <a href="https://rtmdet-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">RTMDet を読む（実時間の検出と動的畳み込みを式と実測で）</a> <a href="https://detr-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">DETR を読む（集合として当てる検出と RT-DETR を式と実測で）</a> <a href="https://smolvla-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">SmolVLA を読む（小さなロボットの基盤モデルを式と実測で）</a> <a href="https://gpu-kaibou.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU 解剖ノート（Triton のカーネルで RTX 5070 の中を読む）</a> <a href="https://ie-gpu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU を家のサーバーにする（アプリのアイデアと家でやる理由）</a> <a href="https://api-zukan.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">API ずかん（無料で使える Web API）</a> <a href="https://fukuoka-tsudoi.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">福岡のつどい（勉強会・読書会・集まり）</a> <a href="https://seiho-kenzen.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">生保の健全性くらべ（ソルベンシー・マージン比率・基礎利益）</a> <a href="https://bunka-shihon.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">都道府県の文化資本くらべ（学歴・施設・ふるまいの統計）</a> <a href="https://shichoson-ranking.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">市区町村ランキング（所得・平均年齢・人口）</a> <a href="https://bijutsukan-tanoshimu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">美術館を徹底的に楽しむ（見方の技・研究・全国の美術館）</a></nav><script async src="https://unei-dash.web.app/pv.js" data-site="kurabekata-note"></script>
+</body>
+</html>

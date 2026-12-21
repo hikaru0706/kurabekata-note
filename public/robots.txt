@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kurabekata-note.web.app/sitemap.xml

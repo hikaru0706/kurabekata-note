@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>やり直しを試す ― 同じ比べを 20 回やり直したら｜比べ方を読む</title>
+<meta name="description" content="工夫あり・なしの比べを、種を変えて何度もやり直す画面。本当の差・種による揺れ・同じ種での差の揺れ・種の本数を動かすと、95% 区間がどれだけの割合で 0 をまたぐか、1 回だけの比べがどれだけ正しく並ぶかが見える。巻物の墨の検出の 7 本の実測を初期値にした。">
+<link rel="canonical" href="https://kurabekata-note.web.app/tamesu">
+<meta property="og:title" content="やり直しを試す ― 同じ比べを 20 回やり直したら｜比べ方を読む">
+<meta property="og:description" content="工夫あり・なしの比べを、種を変えて何度もやり直す画面。本当の差・種による揺れ・同じ種での差の揺れ・種の本数を動かすと、95% 区間がどれだけの割合で 0 をまたぐか、1 回だけの比べがどれだけ正しく並ぶかが見える。巻物の墨の検出の 7 本の実測を初期値にした。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kurabekata-note.web.app/tamesu">
+<meta property="og:image" content="https://kurabekata-note.web.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,macros:{'\\R':'\\mathbb{R}','\\E':'\\mathbb{E}','\\N':'\\mathcal{N}'}})"></script>
+<link rel="stylesheet" href="/style.css">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="Vni--_pF_s9ADA-xtSbt_DIjOcew5CdUhflgkWiizew">
+<meta property="og:site_name" content="比べ方を読む">
+<meta property="og:locale" content="ja_JP">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "やり直しを試す ― 同じ比べを 20 回やり直したら｜比べ方を読む", "url": "https://kurabekata-note.web.app/tamesu", "inLanguage": "ja", "isPartOf": {"@type": "WebSite", "name": "比べ方を読む", "url": "https://kurabekata-note.web.app/"}, "description": "工夫あり・なしの比べを、種を変えて何度もやり直す画面。本当の差・種による揺れ・同じ種での差の揺れ・種の本数を動かすと、95% 区間がどれだけの割合で 0 をまたぐか、1 回だけの比べがどれだけ正しく並ぶかが見える。巻物の墨の検出の 7 本の実測を初期値にした。"}</script>
+</head>
+<body>
+<header class="site"><div class="wrap"><a class="logo" href="/">比べ方を読む<span>その差は、学習の揺れより大きいか</span></a><nav><a href="/">トップ</a><a href="/maki">巻物</a><a href="/jushou">受賞作</a><a href="/yure">揺れ</a><a href="/juni">順位</a><a href="/kukan">区間</a><a href="/tamesu" aria-current="page">試す</a><a href="/bunken">文献</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+  <p class="eyebrow">試す ・ 点の作り方は 1 行の式、数字はブラウザの中の乱数</p>
+  <h1>同じ比べを 20 回やり直したら</h1>
+  <p class="lead">研究は 1 回しかできません。でも、もし同じ研究を何度もやり直せたら、結果はどれくらい揺れるでしょう。この画面は、工夫あり・なしの比べを、種（学習の偶然を決める数）を変えて 20 回やり直します。初期値は、巻物の墨の検出で手元で測った 7 本の数字です。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#model">点の作り方</a></li>
+  <li><a href="#lab">やり直す</a></li>
+  <li><a href="#read">読み方</a></li>
+  <li><a href="#lessons">分かること</a></li>
+</ol></nav>
+
+<article>
+<section id="model">
+  <h2><span class="no">01</span><span class="q">問</span>点は、何でできているか</h2>
+  <p class="src">このノートの置き方（<a href="/yure">学習の揺れ</a>・<a href="/kukan">少ない回数で示す</a>の論文の考え方に合わせた）</p>
+  <p>モデルの点（AUC）を、次の 4 つの和だと考えます。</p>
+  <div class="eq"><div class="eqrow">$$\text{点}(s, m) = \mu + b_s + d\cdot[m = \text{工夫あり}] + \varepsilon_{s,m}$$</div></div>
+  <dl class="facts">
+    <dt>\(\mu\)</dt><dd>全体の平均。比べには関係しない。</dd>
+    <dt>\(b_s\)</dt><dd><b>種による揺れ</b>。種 \(s\) で学んだ元のモデルの当たり外れ。工夫あり・なしは同じ元のモデルから続けるので、<b>両方に同じだけ乗る</b>。標準偏差を \(\sigma_b\) とする。</dd>
+    <dt>\(d\)</dt><dd><b>本当の差</b>。知りたいのはこれだけ。</dd>
+    <dt>\(\varepsilon_{s,m}\)</dt><dd>同じ元のモデルから続けても残る揺れ（データの順番、GPU の計算の揺れ）。同じ種どうしの差の標準偏差を \(\sigma_d\) とする。</dd>
+  </dl>
+  <p>ここから、比べ方ごとの「正しく並ぶ確率」がすぐ出ます。違う種で 1 回ずつ比べると \(b_s\) が消えずに残り、同じ種どうしで比べると \(b_s\) が引き算で消えます。</p>
+  <div class="eq"><div class="eqrow">$$P(\text{違う種で 1 回ずつ}) = \Phi\!\left(\frac{d}{\sqrt{2\sigma_b^2 + \sigma_d^2}}\right)$$ $$P(\text{同じ種で 1 回}) = \Phi\!\left(\frac{d}{\sigma_d}\right)$$</div></div>
+  <p>\(\Phi\) は標準正規分布の分布関数です。種を \(n\) 本使い、同じ種どうしの差 \(n\) 個の平均に t 分布で 95% 区間を付けると、区間の半分の幅は \(t_{0.975,\,n-1}\,\sigma_d/\sqrt{n}\) ほどになります。</p>
+  <aside class="side"><b>注</b>実際の研究では \(\sigma_b\) と \(\sigma_d\) も測った値で、それ自体が揺れます。この画面では「本当の値」として固定しています。</aside>
+</section>
+
+<section id="lab">
+  <h2><span class="no">02</span>やり直す</h2>
+  <div class="lab" id="tm">
+    <div class="bar">
+      <span class="seg" role="group" aria-label="初期値">
+        <button type="button" data-preset="tile" aria-pressed="true">大きいタイル（実測 7 本）</button>
+        <button type="button" data-preset="dense" aria-pressed="false">密なラベル（実測 7 本）</button>
+        <button type="button" data-preset="prize" aria-pressed="false">受賞作の差の大きさ（0.005）</button>
+      </span>
+      <button type="button" class="plain" id="tm-again">もう 20 回やり直す</button>
+    </div>
+    <div class="calc" style="margin-top:12px">
+      <label><b>本当の差 d</b><input type="range" min="0" max="0.03" step="0.001" data-k="d"><span class="v" data-v="d"></span></label>
+      <label><b>種による揺れ σ<sub>b</sub></b><input type="range" min="0" max="0.04" step="0.001" data-k="sb"><span class="v" data-v="sb"></span></label>
+      <label><b>同じ種での差の揺れ σ<sub>d</sub></b><input type="range" min="0.002" max="0.03" step="0.0005" data-k="sd"><span class="v" data-v="sd"></span></label>
+      <label><b>種の本数 n</b><input type="range" min="2" max="30" step="1" data-k="n"><span class="v" data-v="n"></span></label>
+    </div>
+    <div id="tm-fig" style="margin-top:12px"></div>
+    <p class="read" id="tm-run"></p>
+    <div class="stat">
+      <div>違う種で 1 回ずつ比べて、正しく並ぶ確率<b id="tm-unp"></b></div>
+      <div>同じ種で 1 回だけ比べて、正しく並ぶ確率<b id="tm-pair"></b></div>
+      <div>95% 区間の半分の幅（ふつう）<b id="tm-half"></b></div>
+      <div>区間が 0 より上に出る割合（4000 回）<b class="hit" id="tm-pow"></b></div>
+      <div>区間が 0 をまたがなくなる種の本数（ふつう）<b id="tm-need"></b></div>
+    </div>
+  </div>
+  <p class="src">初期値: 大きいタイル d = 0.013・σ<sub>d</sub> = 0.0135、密なラベル d = 0・σ<sub>d</sub> = 0.0094（どちらも 7 本の同じ種どうしの差の平均と標準偏差）、σ<sub>b</sub> = 0.018（元のモデル 7 本の標準偏差）。受賞作の差の大きさは、<a href="/jushou">受賞モデルの主張</a>で見る 0.004〜0.015 の小さい側。</p>
+</section>
+
+<section id="read">
+  <h2><span class="no">03</span>読み方</h2>
+  <ul class="kp">
+    <li>横線 1 本が、1 回の研究（種 n 本）の 95% 区間です。点は同じ種どうしの差の平均。<b style="color:var(--shu)">朱</b>は区間が 0 より上（「効く」と言える）、<b style="color:var(--ai)">藍</b>は 0 より下（逆に「害がある」と言ってしまう）、灰色は 0 をまたぐ（言えない）。</li>
+    <li>朱の点線が本当の差です。どの線も、本当の差を中に含んでいることが多い（20 本に 19 本ほど）。それでも 0 をまたぐかどうかは、やり直すたびに変わります。</li>
+    <li>下の 42 個の四角は、違う種の 1 回ずつの比べです。塗りが「工夫ありが上に出た」。手元の 7 本では、大きいタイルが上に出たのは 42 通りのうち 31 通りでした。</li>
+  </ul>
+</section>
+
+<section id="lessons">
+  <h2><span class="no">04</span>分かること</h2>
+  <p class="src">数字は tools/verify.py（標準ライブラリ、4 万回のやり直し）。画面の数字は 4000 回なので、少し違うことがある</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>初期値</th><th class="num">違う種で 1 回ずつ</th><th class="num">同じ種で 1 回</th><th class="num">7 本で区間が 0 より上</th><th class="num">0 をまたがなくなる本数</th></tr></thead>
+    <tr><td>大きいタイル（d = 0.013）</td><td class="num">67%</td><td class="num">83%</td><td class="num">57%</td><td class="num">7 本</td></tr>
+    <tr><td>受賞作の差の大きさ（d = 0.005）</td><td class="num">57%</td><td class="num">64%</td><td class="num">13%</td><td class="num">31 本</td></tr>
+    <tr><td>密なラベル（d = 0）</td><td class="num">50%</td><td class="num">50%</td><td class="num">2%</td><td class="num">—</td></tr>
+  </table></div>
+  <ol class="kp">
+    <li><b>大きいタイルの効果が本当に +0.013 でも、種 7 本の研究で「効く」と言えるのは 2 回に 1 回ほど</b>です。手元の 7 本で区間の下の端が 0 すれすれだったのは、運が悪かったのではなく、ふつうに起きることでした。</li>
+    <li><b>受賞作どうしの差くらい（0.005）だと、1 回ずつの比べは 57% しか正しく並びません</b>。コインを投げるのと大差ありません。区間で言い切るには、種が 30 本ほど要ります。</li>
+    <li><b>同じ元のモデルから両方を続ける（対にする）だけで、正しく並ぶ確率が上がります</b>。種による揺れ \(\sigma_b\) が引き算で消えるからです。σ<sub>b</sub> を 0 にすると、2 つの確率はほぼ同じになります。</li>
+    <li>効き目のない工夫（密なラベル）でも、7 本の研究の 2〜3% は「効く」と出ます（95% 区間の決まりどおり、上と下に 2.5% ずつ）。1 本の研究の「効く」を、そのまま信じすぎないこと。</li>
+  </ol>
+  <div class="us"><b>この画面の限り</b>点の作り方を単純にしています。本当は、評価に使う画素が 2 つの区画だけなので、区画の選び方による揺れも乗ります（<a href="/juni">順位の揺れ</a>）。また、手元のモデルは受賞作より弱く（PHerc1447 で 0.72 と 0.81）、強いモデルで σ<sub>b</sub> が同じとは限りません。</div>
+</section>
+</article>
+<script defer src="/lab/tamesu.js"></script>
+
+<nav class="pager"><a href="/kukan"><small>← 前へ</small>少ない回数で示す</a><a class="next" href="/bunken"><small>次へ →</small>読む順と文献</a></nav>
+</main>
+<footer><div class="wrap">比べ方を読む ・ 論文とモデルの説明ページを、原文を読んで日本語でまとめたノートです。数字は原文の表・図から取り、どこから取ったかを各節の頭に書いています。図は原文のものを写さず、数字から描き直しました。<br>例に使った「種 7 本の比べ」は、<a href="https://hikaru-research.web.app/vesuvius/">研究手帳の途中結果</a>（RTX 5070 で学習）です。<br>関連：<a href="https://rtmdet-note.web.app/">RTMDet を読む</a>・<a href="https://smolvla-note.web.app/">SmolVLA を読む</a>・<a href="https://kalman-note.web.app/">カルマンフィルタ・ノート</a></div></footer>
+<nav class="sister-sites" aria-label="姉妹サイト" style="clear:both;max-width:60rem;margin:2.5rem auto 1rem;padding:0 16px;font-size:13px;line-height:2;text-align:center;opacity:.75"><span style="margin-right:.4em">姉妹サイト：</span><a href="https://manabi-no-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">学びのノート（AI・暗号・哲学・英語・数学）</a> <a href="https://tegaki-oss.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">手で書く OSS（AI に書かせない約束のあるオープンソースと最初の課題）</a> <a href="https://ai-mure.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">AIを群れで回す（Claude Code の力を引き出す設計図）</a> <a href="https://zaiya-ronbun.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">在野で論文を書く（大学に行かずに書きやすい分野と投稿先）</a> <a href="https://hakase-cs.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">社会人博士 CS 分野くらべ（34 分野の研究の難しさ）</a> <a href="https://kalman-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">カルマンフィルタ・ノート（数式で導く状態推定）</a> <a href="https://rtmdet-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">RTMDet を読む（実時間の検出と動的畳み込みを式と実測で）</a> <a href="https://detr-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">DETR を読む（集合として当てる検出と RT-DETR を式と実測で）</a> <a href="https://smolvla-note.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">SmolVLA を読む（小さなロボットの基盤モデルを式と実測で）</a> <a href="https://gpu-kaibou.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU 解剖ノート（Triton のカーネルで RTX 5070 の中を読む）</a> <a href="https://ie-gpu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">GPU を家のサーバーにする（アプリのアイデアと家でやる理由）</a> <a href="https://api-zukan.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">API ずかん（無料で使える Web API）</a> <a href="https://fukuoka-tsudoi.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">福岡のつどい（勉強会・読書会・集まり）</a> <a href="https://seiho-kenzen.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">生保の健全性くらべ（ソルベンシー・マージン比率・基礎利益）</a> <a href="https://bunka-shihon.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">都道府県の文化資本くらべ（学歴・施設・ふるまいの統計）</a> <a href="https://shichoson-ranking.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">市区町村ランキング（所得・平均年齢・人口）</a> <a href="https://bijutsukan-tanoshimu.web.app/" style="color:inherit;margin:0 .6em;white-space:nowrap">美術館を徹底的に楽しむ（見方の技・研究・全国の美術館）</a></nav><script async src="https://unei-dash.web.app/pv.js" data-site="kurabekata-note"></script>
+</body>
+</html>

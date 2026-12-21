@@ -1,0 +1,81 @@
+<!--title: 読む順と文献 ― 原文へのリンクと、どこを読むか-->
+<!--desc: 比べ方を読むで使った論文 11 本とモデルの説明ページの一覧。原文へのリンク、読んだ版（掲載版か前刷りか）、どの節・表を読めばよいか、読む順と時間の目安。-->
+<div class="hero">
+  <p class="eyebrow">文献</p>
+  <h1>読む順と文献</h1>
+  <p class="lead">このノートで使った原文の一覧です。どの版を読んだか、どこを読めば要点がつかめるかを添えました。初めて読むなら、上の「読む順」から。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#order">読む順</a></li>
+  <li><a href="#vesuvius">巻物と墨の検出</a></li>
+  <li><a href="#cards">受賞モデル</a></li>
+  <li><a href="#variance">学習の揺れ</a></li>
+  <li><a href="#ranking">順位の揺れ</a></li>
+  <li><a href="#stats">少ない回数で示す</a></li>
+</ol></nav>
+
+<article>
+<section id="order">
+  <h2><span class="no">01</span>読む順</h2>
+  <ol class="kp">
+    <li><b>Rectina の説明ページ</b>（15 分）。1 回の学習であること、評価の揺れを測っていないことを、作者が自分で書いている。主張の芯にいちばん近い。</li>
+    <li><b>reader-v2・reader-v3・Argus V3 の説明ページ</b>（45 分）。何を変え、どこで測り、何と比べたか。表の数字を自分で確かめる。</li>
+    <li><b>Bouthillier ほか 2021</b>（2 時間）。2.2 節（揺れの出どころ）、3.2 節の式 7（固定したものがあると回数を増やしても減らない）、4.2 節と図 6（比べ方の誤りの率）、付録 C.2（対にする）・C.3（要る回数）。</li>
+    <li><b>Maier-Hein ほか 2018</b>（1.5 時間）。2 章の後半（ブートストラップと 1 件抜き）と表 2（勧め）。</li>
+    <li><b>Agarwal ほか 2021</b>（2 時間）。3 章（少ない回数の怖さ）と表 1（勧め）。式は付録 A.7 の改善の確率。</li>
+    <li>余裕があれば：Summers と Dinneen（表 1・表 3 と 4.1 節）、Picard（表 1・表 2、短い）、Isensee ほか（表 1 と 2 章の落とし穴）、Colas ほか（3〜5 章の例）。</li>
+  </ol>
+</section>
+
+<section id="vesuvius">
+  <h2><span class="no">02</span>巻物と墨の検出</h2>
+  <ol class="refs">
+    <li>Seales, Parker, Segal, Tov, Shor, Porath. From damage to discovery via virtual unwrapping: Reading the scroll from En-Gedi. <i>Science Advances</i> 2(9): e1601247, 2016. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5031465">PMC5031465</a><span class="why2">仮想の巻き戻しの最初の成功。墨が重かった例。</span></li>
+    <li>Parker, Parsons, Bandy, Chapman, Coppens, Seales. From invisibility to readability: Recovering the ink of Herculaneum. <i>PLOS ONE</i> 14(5): e0215775, 2019. <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0215775">PLOS ONE</a><span class="why2">炭の墨が CT にかすかに写ることと、3D の畳み込みネットで見えるようにできることを示した。</span></li>
+    <li>Angelotti ほか 27 名. Complete virtual unwrapping and reading of a rolled Herculaneum papyrus. arXiv:2606.29085（v2、2026-11-23）. <a href="https://arxiv.org/abs/2606.29085">arXiv</a><span class="why2">PHerc. 1667 を最後まで読んだ。撮影・なぞり・墨・読みの 5 段。読んだのは v2 の PDF。</span></li>
+    <li>scrollprize/ink_9um（モデルの説明、MIT）. <a href="https://huggingface.co/scrollprize/ink_9um">Hugging Face</a><span class="why2">例で使ったモデル。点数は書いていない。</span></li>
+    <li>Vesuvius Challenge. <a href="https://scrollprize.org/prizes">賞</a>・<a href="https://scrollprize.org/winners">受賞者</a>・<a href="https://scrollprize.org/grandprize">2023 年の大賞</a>・<a href="https://scrollprize.org/2026_open_problems">2026 年の未解決の問題</a>（2026 年 12 月に確認）</li>
+  </ol>
+</section>
+
+<section id="cards">
+  <h2><span class="no">03</span>受賞モデル（説明ページ）</h2>
+  <ol class="refs">
+    <li>reader-v2. <a href="https://huggingface.co/domenicor046/reader-v2">Hugging Face</a>・<a href="https://github.com/DomRusso2/reader-v2">GitHub</a>・<a href="https://huggingface.co/datasets/domenicor046/reader-v2-labels">ラベル</a><span class="why2">密なラベル。README の「Limits」の節。</span></li>
+    <li>reader-v3. <a href="https://huggingface.co/domenicor046/reader-v3">Hugging Face</a>・<a href="https://github.com/DomRusso2/reader-v3">GitHub</a><span class="why2">大きいタイル。Head-to-head の表。</span></li>
+    <li>reader-v4. <a href="https://huggingface.co/domenicor046/reader-v4">Hugging Face</a></li>
+    <li>Argus V3. <a href="https://huggingface.co/ruiconte/argus-v3">Hugging Face</a><span class="why2">2 つの表を見比べる（そのままの撮影と、公式の検証区域）。</span></li>
+    <li>Rectina. <a href="https://huggingface.co/evilaliv3/rectina">Hugging Face</a><span class="why2">Results の表と、揺れについての段落。</span></li>
+    <li>vesuvius-ink-generalization. <a href="https://github.com/EhimenNathan/vesuvius-ink-generalization">GitHub</a><span class="why2">種を 2 本測った唯一の報告。公開データの深さ方向の不具合も。</span></li>
+    <li>PHerc. 1447 のラベル. <a href="https://huggingface.co/datasets/YoussefMoNader/ink-8um-pherc1447-surfaces">Hugging Face</a>（CC BY-NC 4.0）<span class="why2">w058・w060 の正解。評価専用。</span></li>
+  </ol>
+</section>
+
+<section id="variance">
+  <h2><span class="no">04</span>学習の揺れ</h2>
+  <ol class="refs">
+    <li>Bouthillier ほか 17 名. Accounting for Variance in Machine Learning Benchmarks. <i>MLSys</i> 2021. <a href="https://arxiv.org/abs/2103.03098">arXiv:2103.03098</a><span class="why2">読んだのは arXiv v1 の PDF。</span></li>
+    <li>Summers, Dinneen. Nondeterminism and Instability in Neural Network Optimization. <i>ICML</i> 2021, PMLR 139: 9913–9922. <a href="https://proceedings.mlr.press/v139/summers21a.html">PMLR</a>・<a href="https://arxiv.org/abs/2103.04514">arXiv:2103.04514</a></li>
+    <li>Picard. torch.manual_seed(3407) is all you need: On the influence of random seeds in deep learning architectures for computer vision. arXiv:2109.08203（v2、2023）. <a href="https://arxiv.org/abs/2109.08203">arXiv</a><span class="why2">査読つきの掲載先の記載はない。</span></li>
+  </ol>
+</section>
+
+<section id="ranking">
+  <h2><span class="no">05</span>順位の揺れ</h2>
+  <ol class="refs">
+    <li>Maier-Hein ほか 38 名. Why rankings of biomedical image analysis competitions should be interpreted with care. <i>Nature Communications</i> 9: 5217, 2018. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6284017">PMC6284017</a><span class="why2">読んだのは前刷り <a href="https://arxiv.org/abs/1806.02051">arXiv:1806.02051</a>（題名は「Is the winner really the best?」）。掲載版とは数字が違うことがある。</span></li>
+    <li>Wiesenfarth ほか. Methods and open-source toolkit for analyzing and visualizing challenge results. <i>Scientific Reports</i> 11: 2369, 2021. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7841186">PMC7841186</a><span class="why2">読んだのは前刷り <a href="https://arxiv.org/abs/1910.05121">arXiv:1910.05121v2</a>。</span></li>
+    <li>Isensee ほか. nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation. <a href="https://arxiv.org/abs/2404.09556">arXiv:2404.09556v2</a><span class="why2">MICCAI 2024 とされるが、掲載ページは未確認。</span></li>
+  </ol>
+</section>
+
+<section id="stats">
+  <h2><span class="no">06</span>少ない回数で示す</h2>
+  <ol class="refs">
+    <li>Agarwal, Schwarzer, Castro, Courville, Bellemare. Deep Reinforcement Learning at the Edge of the Statistical Precipice. <i>NeurIPS</i> 2021. <a href="https://arxiv.org/abs/2108.13264">arXiv:2108.13264</a><span class="why2">道具は rliable（公開のライブラリ）。</span></li>
+    <li>Colas, Sigaud, Oudeyer. How Many Random Seeds? Statistical Power Analysis in Deep Reinforcement Learning Experiments. arXiv:1806.08295（v2、2018）. <a href="https://arxiv.org/abs/1806.08295">arXiv</a></li>
+    <li>Künsch. The jackknife and the bootstrap for general stationary observations. <i>Annals of Statistics</i> 17(3), 1989.<span class="why2">ブロック・ブートストラップの元。このノートでは原典を確認できず、二次資料から説明した。</span></li>
+  </ol>
+</section>
+</article>

@@ -1,0 +1,113 @@
+<!--title: 巻物と墨の検出 ― 焦げた巻物を、開かずに読むまで-->
+<!--desc: ヘルクラネウムの炭化した巻物を X 線 CT で撮り、表面をなぞって平らにし、機械学習で墨を見つける流れを、En-Gedi の巻物（2016）、炭の墨が CT に写ることを示した Parker ほか（2019）、PHerc. 1667 を最後まで読んだ Angelotti ほか（2026）、ink_9um のモデルの説明から読む。-->
+<div class="hero">
+  <p class="eyebrow">Seales ほか 2016 ・ Parker ほか 2019 ・ Angelotti ほか 2026 ・ ink_9um ・ Vesuvius Challenge</p>
+  <h1>巻物と墨の検出</h1>
+  <p class="lead">比べ方の話に入る前に、何を比べているのかを押さえます。西暦 79 年の噴火で焦げた巻物を、開かずに読む。そのために CT で撮り、紙の面をなぞって平らにし、機械学習で墨を探します。このノートで例に使う「墨の検出モデル」は、その最後の一歩です。</p>
+</div>
+
+<nav class="toc"><strong>このページ</strong><ol>
+  <li><a href="#what">巻物とは</a></li>
+  <li><a href="#unwrap">開かずに読む仕組み</a></li>
+  <li><a href="#ink">炭の墨はなぜ見えにくいか</a></li>
+  <li><a href="#now">今どこまで読めたか</a></li>
+  <li><a href="#ink9um">ink_9um とは</a></li>
+  <li><a href="#open">残っている難しさ</a></li>
+</ol></nav>
+
+<article>
+<section id="what">
+  <h2><span class="no">01</span><span class="q">問</span>ヘルクラネウムの巻物とは何か</h2>
+  <p class="src">Angelotti ほか 2026 序論・scrollprize.org</p>
+  <p>西暦 79 年、ヴェスヴィオ山の噴火で、ナポリ近くの町ヘルクラネウムが火山の噴出物に埋まりました。町の外れの大きな屋敷（パピルス荘）には書庫があり、パピルスの巻物が炭のように焦げたまま残りました。見つかったのは 18 世紀です。</p>
+  <p>焦げた巻物は、開こうとすると崩れます。18 世紀以来、無理に開いて壊れたものも多く、開かずに残っている巻物がまだたくさんあります。Angelotti ほかは、開かれていない 659 の整理番号のうち、少なくとも 388 にまとまった文が残っている可能性があると見積もっています（先行研究からの著者の見積もり）。</p>
+</section>
+
+<section id="unwrap">
+  <h2><span class="no">02</span><span class="q">問</span>開かずに、どうやって読むのか</h2>
+  <p class="src">Seales ほか 2016（En-Gedi の巻物）・Angelotti ほか 2026 図 1・図 2、Methods の段 3</p>
+  <figure class="fig">
+    <!--include: fig/maki.svg-->
+    <figcaption><b>図 1</b>仮想の巻き戻し。CT の断面で 1 巻きの紙の面をなぞり（①）、それを平らな面に広げ（②）、面から少し上・少し下の CT の値も取って、面に沿った層の束を作る（③）。この束を「surface volume（表面に沿った体積）」と呼ぶ。原文の図ではなく、説明のために描き直した。</figcaption>
+  </figure>
+  <p>手順は 3 つです。<b>なぞる</b>（CT の中で紙の面を見つけて網の目でなぞる）、<b>平らにする</b>（その網を、伸び縮みが少ないように平面に広げる）、<b>色を付ける</b>（面に沿って CT の値を読み、墨のあるところを目に見えるようにする）。</p>
+  <div class="card">
+    <p class="cite">Seales, Parker, Segal, Tov, Shor, Porath. From damage to discovery via virtual unwrapping: Reading the scroll from En-Gedi. Science Advances 2(9): e1601247, 2016.</p>
+    <h3>最初の成功は、墨が重かった巻物</h3>
+    <dl class="facts">
+      <dt>何をした</dt><dd>イスラエルの En-Gedi で見つかった、焦げて開けないヘブライ語の巻物を、CT だけで読んだ。中身はレビ記の一部だった。</dd>
+      <dt>どう撮った</dt><dd>研究室の micro-CT で 18 µm の立方体の画素。約 140 の小さななぞりをつなぎ、7 巻き分の面にした。</dd>
+      <dt>なぜ読めた</dt><dd>この巻物の墨は、皮よりも CT で明るく（密度が高く）写った。金属を含む墨だったと考えられる。だから、面に沿って一番明るい値を拾うだけで字が浮かんだ。</dd>
+      <dt>ここでの意味</dt><dd>ヘルクラネウムでは、この「墨が重い」が成り立たない。次の節の問題が残る。</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="ink">
+  <h2><span class="no">03</span><span class="q">問</span>炭の墨は、なぜ CT で見えにくいのか</h2>
+  <p class="src">Parker ほか 2019（PLOS ONE）・Angelotti ほか 2026 序論</p>
+  <p>ヘルクラネウムの巻物の墨は、ほとんどが炭（すす）でできています。そして、焦げたパピルスも炭です。X 線から見ると、紙と墨がほとんど同じものに見えます。Angelotti ほかは序論で、こう書いています。</p>
+  <blockquote class="orig">"the carbonized papyrus substrate on which the writing appears is radiographically similar to the carbon-based inks predominantly used across the Herculaneum collection."<span>字が書かれた焦げたパピルスは、ヘルクラネウムの巻物のほとんどに使われた炭の墨と、X 線では似ている。（序論）</span></blockquote>
+  <div class="card">
+    <p class="cite">Parker, Parsons, Bandy, Chapman, Coppens, Seales. From invisibility to readability: Recovering the ink of Herculaneum. PLOS ONE 14(5): e0215775, 2019.</p>
+    <h3>「写らない」ではなく「かすかに写る」</h3>
+    <dl class="facts">
+      <dt>問い</dt><dd>それまでの研究には「micro-CT には炭の墨の手がかりがまったく写らない」という主張があった。本当か。</dd>
+      <dt>答え</dt><dd>写る。ただし明るさの差だけでなく、<b>形の差</b>として。墨は紙の上に 3〜5 µm ほどの層として乗り、紙に少し染み込む。カードに炭の墨で書いた試し（ファントム）では、墨の盛り上がりがカードの厚みの 2〜3 倍あった。</dd>
+      <dt>方法</dt><dd>開いた断片の写真で「ここが墨」という正解を作り、CT の面に沿った小さな立体を 3D の畳み込みネットで読ませて、墨か否かを当てさせた。</dd>
+      <dt>試した物</dt><dd>現代のパピルスを巻いて炭の墨で 6 列の印を描いた試し（列ごとに 1〜6 回塗り重ね、12 µm で撮影）と、本物の断片 1 つ（PHerc. Paris 2 の断片 96）。試しでは 1 回塗りが見えるかどうかの境目、2 回塗りからはっきり見えた。断片では、曲がった字の形（σ の古い形）が見えた。</dd>
+      <dt>限り</dt><dd>数字の物差し（AUC など）は出していない。見た目での確かめ。訓練の例は少なく、閉じたままの巻物の字はまだ読めていなかった（「土台」と位置づけている）。</dd>
+    </dl>
+  </div>
+  <aside class="side"><b>注</b>CT の 1 画素（ボクセル）の大きさが、墨の層の厚さ（数 µm）より大きいと、墨は画素の中で薄まる。論文は理想を 3 µm 以下と見ている。</aside>
+</section>
+
+<section id="now">
+  <h2><span class="no">04</span><span class="q">問</span>今、どこまで読めたのか</h2>
+  <p class="src">scrollprize.org/grandprize・Angelotti ほか 2026（arXiv 2606.29085 v2、2026-11-23）Results・図 3</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>いつ</th><th>何が読めた</th><th>どれだけ</th></tr></thead>
+    <tr><td>2024 年 2 月</td><td>2023 年の大賞。PHerc. Paris 4 の中から、まとまった文（快楽についてのエピクロス派の文）</td><td>2000 字を超える。巻物全体の約 5%</td></tr>
+    <tr class="me"><td>2026 年</td><td>PHerc. 1667 を、残っている面すべてについて巻き戻して読んだ</td><td>巻き戻した 1231 cm² の中に、字の残る面が約 860 cm²。22 列ほど、各列最大 12 行</td></tr>
+    <tr><td>2026 年</td><td>PHerc. 139 の題名</td><td>フィロデモス『神々について』第 8 巻</td></tr>
+  </table></div>
+  <div class="card">
+    <p class="cite">Angelotti ほか 27 名. Complete virtual unwrapping and reading of a rolled Herculaneum papyrus. arXiv:2606.29085（v1 2026-06-27、v2 2026-11-23）。査読つきの掲載先は未確認。</p>
+    <h3>1 本を最後まで読んだ方法</h3>
+    <dl class="facts">
+      <dt>撮影</dt><dd>欧州放射光施設（ESRF）の BM18 で、2.4 µm の画素、平均 78 keV、試料から検出器まで 22 cm。以前の撮影（約 9 µm・約 110 keV・1.2 m）より細かい。</dd>
+      <dt>なぞる</dt><dd>3D の U-Net で紙の面を見つけ、網の目を伸ばし、人が直し、隣の巻きへ写して整える。</dd>
+      <dt>墨</dt><dd>3D の ResNet の符号器と U-Net 型の復号器。面の上で 256×256 画素（2.4 µm で約 0.6 mm 四方）を見て、墨の地図を出す。最初の正解は、開いた断片 3 つの赤外線写真。そこから「予測 → 人が良い所を選ぶ → 学び直す」を 1667 では 5 回くり返した。</dd>
+      <dt>字を作らない工夫</dt><dd>モデルは小さな範囲で「墨があるか」だけを学び、字の形や単語は教えていない。ないはずの字をモデルが作り出すのを避けるため。</dd>
+      <dt>読みの決め方</dt><dd>9 人のパピルス学者が読み、面がなぞれているか・何度描いても同じ字に見えるか・ほかの人も同じに読むかで、採るかを決めた。</dd>
+    </dl>
+    <blockquote class="orig">"our models are trained to detect localized ink presence only within microscopically small regions; they are not trained on character identities, words, transcriptions, OCR or HTR targets, or lexical labels."<span>モデルは、ごく小さな範囲に墨があるかだけを学ぶ。字の種類、単語、書き起こし、文字認識の正解、語の札は学ばせていない。（Methods の段 4）</span></blockquote>
+  </div>
+  <p>この論文は AUC のような数字の物差しを出していません。確かめは、学習に使っていない区画で字が見えるかを、目で見ることです。<b>墨の検出には、まだ決まった物差しがない</b>。これが、次のページの「受賞作の差」を読むときの前提になります。</p>
+</section>
+
+<section id="ink9um">
+  <h2><span class="no">05</span><span class="q">問</span>このノートの例で使う ink_9um とは</h2>
+  <p class="src">Hugging Face scrollprize/ink_9um のモデルの説明（MIT ライセンス）</p>
+  <dl class="facts">
+    <dt>形</dt><dd>小さな 3D の畳み込み（stem）で層の束を読み、2D の U-Net で墨の確率の地図にする。</dd>
+    <dt>入力</dt><dd>約 9 µm の surface volume から、128×128 画素のタイル。21 層のうち 17 層の窓を、上下に少しずらしながら読む。</dd>
+    <dt>学習データ</dt><dd>4 つの巻物（PHerc. 0139・1667・Paris 4・0814）の面。2.4 µm の撮影を約 9.6 µm に縮めたものと、0139 の 9.362 µm の撮影。1 回 64 枚のタイルを巻物ごとに決まった数（29・22・11・2）ずつ混ぜる。</dd>
+    <dt>損失</dt><dd>2 値の交差エントロピーに、ラベルの平滑化 0.5。そのため「墨なし」の出力は 0 ではなく 0.25 あたりになる。</dd>
+    <dt>公開</dt><dd>種 42 と種 43 の 2 本、それぞれ 1 万歩〜7.5 万歩の 7 つの重み。</dd>
+    <dt>書いていないこと</dt><dd><b>点数（AUC など）は一つも書いていない</b>。説明には「まだ最適化からは遠い」とある。</dd>
+  </dl>
+  <div class="us"><b>このノートの例では</b>同じ作り方で、種だけを変えた ink_9um を 7 本用意しました（公開の 2 本、学び直し 1 本、一から 4 本）。学習に使っていない巻物 PHerc. 1447 の、正解のある 2 つの区画（w058・w060）で AUC を測ると、7 本は 0.652〜0.697 と 0.046 違いました。なお、この巻物では層の並びを逆にしないと AUC が約 0.5 になります。これはモデルの説明に書かれたことではなく、手元で見つけたことです。</div>
+</section>
+
+<section id="open">
+  <h2><span class="no">06</span><span class="q">問</span>何が難しいまま残っているのか</h2>
+  <p class="src">scrollprize.org/2026_open_problems・scrollprize.org/prizes（2026 年 12 月に確認）</p>
+  <ul class="kp">
+    <li><b>面を正しく、自動でなぞる方法がまだない</b>。潰れた所で隣の巻きに乗り移る（sheet switch）、穴、くっつき。</li>
+    <li><b>墨のモデルが、別の巻物にうまく移らない</b>。1667 で効いた擬似ラベルの方法が「どこでも効くとは限らない」と主催者自身が書いている。</li>
+    <li><b>読めないとき、どこが悪いのか分からない</b>。撮影か、なぞりか、墨のモデルか。「墨がない」と「まだ墨を取り出せていない」を分けられない。</li>
+  </ul>
+  <p>Vesuvius Challenge は、こうした難しさに賞金を懸けています。2027 年の大賞（100 万ドル、2027 年 6 月 25 日締切）、面をなぞらずに立体の中で墨を見つける賞（15 万ドル、2027 年 1 月 10 日締切）、そして毎月の進歩賞です。進歩賞の選び方には、早い公開、実際に使われること、実データでの数字の改善、横に並べた比べ、説明の丁寧さが挙げられています。<b>「数字の改善」をどう測るかは決まっていません</b>。その中で何が主張されているかを、<a href="/jushou">次のページ</a>で読みます。</p>
+</section>
+</article>
